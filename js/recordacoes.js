@@ -40,6 +40,7 @@ const recordacoesIniciais = [
 ];
 let utilizadorActual = null;
 let recordacoesActuales = [];
+let estadoSessao = "a-iniciar";
 
 function normalizarTexto(texto) {
   return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT");
@@ -76,6 +77,23 @@ function registarErroGravacao(contexto, erro) {
   }, erro);
 }
 
+function mostrarErroTecnico(contexto, erro, texto) {
+  registarErroGravacao(contexto, erro);
+  const codigo = typeof erro?.code === "string" ? erro.code : "";
+  const detalhe = codigo
+    ? `Firebase ${codigo}: ${erro.message || "Sem detalhes fornecidos."}`
+    : erro?.message || "Erro sem detalhes fornecidos.";
+  mostrarMensagem(`${texto} ${detalhe}`, true);
+}
+
+function dataHojeInput() {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoje.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
 function urlCloudinarySegura(valor) {
   try {
     const url = new URL(valor);
@@ -91,12 +109,15 @@ function mostrarFormulario(registo = null) {
   document.querySelector("#titulo-formulario").textContent = registo ? "Editar recordação" : "Nova recordação";
   document.querySelector("#recordacao-id").value = registo?.id || "";
   document.querySelector("#recordacao-titulo").value = registo?.titulo || "";
-  document.querySelector("#recordacao-data").value = registo?.data || "";
+  document.querySelector("#recordacao-data").value = registo ? (registo.data || "") : dataHojeInput();
   document.querySelector("#recordacao-estilo").value = estilosPermitidos.has(registo?.estilo) ? registo.estilo : "campo-flores";
   document.querySelector("#recordacao-descricao").value = registo?.descricao || "";
   document.querySelector("#recordacao-imagem").value = "";
   mensagemFormulario.textContent = "";
-  formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+  requestAnimationFrame(() => {
+    formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#recordacao-titulo").focus({ preventScroll: true });
+  });
 }
 
 function esconderFormulario() {
@@ -180,6 +201,15 @@ function renderizarRecordacoes() {
 }
 
 async function criarRecordacoesIniciais() {
+  if (!utilizadorActual) {
+    mostrarMensagem(
+      estadoSessao === "a-iniciar"
+        ? "A sessão ainda está a ser confirmada. Aguarda um momento e tenta novamente."
+        : "Não foi possível confirmar a sessão. Inicia sessão novamente antes de criar as recordações.",
+      true
+    );
+    return;
+  }
   botaoIniciais.disabled = true;
   botaoIniciais.classList.add("is-loading");
   mostrarMensagem("A preparar as nossas memórias…");
@@ -214,6 +244,14 @@ async function criarRecordacoesIniciais() {
 
 async function guardarRecordacao(evento) {
   evento.preventDefault();
+  if (!utilizadorActual) {
+    const texto = estadoSessao === "a-iniciar"
+      ? "A sessão ainda está a ser confirmada. Aguarda um momento e tenta novamente."
+      : "Não foi possível confirmar a sessão. Inicia sessão novamente antes de guardar.";
+    mostrarMensagem(texto, true, mensagemFormulario);
+    mostrarMensagem(texto, true);
+    return;
+  }
   const botao = formulario.querySelector("button[type='submit']");
   const dados = new FormData(formulario);
   const id = String(dados.get("id") || "");
@@ -268,6 +306,10 @@ async function guardarRecordacao(evento) {
 }
 
 async function apagarRecordacao(recordacao, botao) {
+  if (!utilizadorActual) {
+    mostrarMensagem("Não foi possível confirmar a sessão. Inicia sessão novamente antes de apagar.", true);
+    return;
+  }
   if (!window.confirm(`Apagar a recordação «${recordacao.titulo}»? Esta acção não pode ser desfeita.`)) return;
   botao.disabled = true;
   botao.classList.add("is-loading");
@@ -284,37 +326,66 @@ async function apagarRecordacao(recordacao, botao) {
 }
 
 async function iniciarPagina() {
-  utilizadorActual = await iniciarPaginaProtegida();
-  if (!utilizadorActual) return;
-
-  const parametros = new URLSearchParams(window.location.search);
-  campoFiltro.value = parametros.get("q") || "";
-  campoFiltro.addEventListener("input", renderizarRecordacoes);
-  botaoMostrarFormulario.addEventListener("click", () => {
-    if (formulario.hidden) mostrarFormulario();
-    else esconderFormulario();
-  });
-  document.querySelector("#cancelar-formulario").addEventListener("click", esconderFormulario);
-  formulario.addEventListener("submit", guardarRecordacao);
-  botaoIniciais.addEventListener("click", criarRecordacoesIniciais);
-
-  onSnapshot(coleccaoRecordacoes, (snapshot) => {
-    recordacoesActuales = snapshot.docs
-      .map((documento) => ({ id: documento.id, ...documento.data() }))
-      .sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
-    botaoIniciais.hidden = !snapshot.empty;
-    renderizarRecordacoes();
-  }, (erro) => {
-    console.error("Não foi possível carregar as recordações.", erro);
-    mostrarMensagem("Não foi possível carregar as nossas memórias. Verifica as regras do Firestore.", true);
-  });
-
-  window.setInterval(() => {
-    for (const elemento of listaRecordacoes.querySelectorAll("[data-contagem-data]")) {
-      const data = lerDataLocal(elemento.dataset.contagemData);
-      if (data) elemento.textContent = textoContagemDias(data);
+  try {
+    utilizadorActual = await iniciarPaginaProtegida();
+    if (!utilizadorActual) {
+      estadoSessao = "falhou";
+      mostrarMensagem("Não foi possível confirmar a sessão. Inicia sessão para carregar e guardar as nossas recordações.", true);
+      return;
     }
-  }, 1000);
+    estadoSessao = "pronta";
+
+    try {
+      onSnapshot(coleccaoRecordacoes, (snapshot) => {
+        recordacoesActuales = snapshot.docs
+          .map((documento) => ({ id: documento.id, ...documento.data() }))
+          .sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+        botaoIniciais.hidden = !snapshot.empty;
+        renderizarRecordacoes();
+        mensagemPagina.textContent = "";
+      }, (erro) => {
+        mostrarErroTecnico(
+          "Não foi possível carregar as recordações.",
+          erro,
+          "O Firestore não conseguiu carregar as nossas memórias."
+        );
+      });
+    } catch (erro) {
+      mostrarErroTecnico(
+        "Não foi possível iniciar a leitura das recordações.",
+        erro,
+        "O Firestore não conseguiu iniciar a leitura."
+      );
+    }
+
+    window.setInterval(() => {
+      for (const elemento of listaRecordacoes.querySelectorAll("[data-contagem-data]")) {
+        const data = lerDataLocal(elemento.dataset.contagemData);
+        if (data) elemento.textContent = textoContagemDias(data);
+      }
+    }, 1000);
+  } catch (erro) {
+    estadoSessao = "falhou";
+    mostrarErroTecnico(
+      "Falha ao iniciar a página protegida de recordações.",
+      erro,
+      "Não foi possível validar a sessão ou preparar a navegação."
+    );
+  }
 }
+
+campoFiltro.value = new URLSearchParams(window.location.search).get("q") || "";
+campoFiltro.addEventListener("input", renderizarRecordacoes);
+botaoMostrarFormulario.addEventListener("click", () => {
+  const idEmEdicao = document.querySelector("#recordacao-id").value;
+  if (formulario.hidden || idEmEdicao) {
+    mostrarFormulario();
+    return;
+  }
+  esconderFormulario();
+});
+document.querySelector("#cancelar-formulario").addEventListener("click", esconderFormulario);
+formulario.addEventListener("submit", guardarRecordacao);
+botaoIniciais.addEventListener("click", criarRecordacoesIniciais);
 
 iniciarPagina();

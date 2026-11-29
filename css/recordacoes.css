@@ -4,6 +4,7 @@
 .romantic-divider span { font-size: 1.25rem; animation: yin-pulse 3.2s ease-in-out infinite; }
 .romantic-divider i { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--cor-bochecha), var(--cor-realce), transparent); }
 .recordacoes-ferramentas { position: sticky; top: .35rem; z-index: 4; display: grid; gap: .75rem; margin: 1.5rem 0; padding: .8rem; border: 1px solid var(--cor-borda); border-radius: 1rem; background: color-mix(in srgb, var(--cor-superficie) 96%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--cor-texto) 8%, transparent); }
+.recordacoes-ferramentas button[hidden] { display: none; }
 .botao-romantico { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: .5rem; padding: .65rem .95rem; border: 1px solid var(--cor-borda); border-radius: 999px; cursor: pointer; font-weight: 700; text-align: center; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
 .botao-romantico:hover { transform: translateY(-1px); box-shadow: 0 5px 16px color-mix(in srgb, var(--cor-realce) 17%, transparent); }
 .botao-romantico:disabled { cursor: wait; opacity: .7; }

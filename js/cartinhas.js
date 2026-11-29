@@ -40,6 +40,7 @@ let nomeDestinatario = "";
 let cartinhasActuales = [];
 let carregamentoInicialConcluido = false;
 let animacoesEnvio = [];
+let estadoSessao = "a-iniciar";
 
 function mostrarMensagem(texto, erro = false) {
   estadoEscrita.textContent = texto;
@@ -82,6 +83,12 @@ function mensagemErro(erro) {
   return codigo
     ? `Não foi possível guardar a cartinha. (Firebase ${codigo}: ${mensagemOriginal})`
     : `Não foi possível completar esta acção. (${mensagemOriginal})`;
+}
+
+function mensagemSessaoIndisponivel() {
+  return estadoSessao === "a-iniciar"
+    ? "A sessão ainda está a ser confirmada. Aguarda um momento e tenta novamente."
+    : "Não foi possível confirmar a sessão. Inicia sessão novamente antes de enviar cartinhas.";
 }
 
 function obterCartinha(id) {
@@ -195,6 +202,10 @@ function reporCompositor() {
 
 async function guardarCartinha(evento) {
   evento.preventDefault();
+  if (!utilizadorActual) {
+    mostrarMensagem(mensagemSessaoIndisponivel(), true);
+    return;
+  }
   const texto = campoTexto.value.trim();
   const id = String(document.querySelector("#cartinha-id").value || "");
   const papel = campoPapel.value;
@@ -379,6 +390,7 @@ function criarEstadoVazio(texto) {
 }
 
 function marcarRecebidasComoVistas() {
+  if (!utilizadorActual) return;
   const naoLidas = cartinhasActuales.filter((cartinha) =>
     cartinha.destinatarioUid === utilizadorActual.uid && cartinha.aberta !== true
   );
@@ -471,6 +483,10 @@ function prepararEdicao(cartinha) {
 }
 
 async function apagarEnviada(cartinha, botao) {
+  if (!utilizadorActual) {
+    mostrarMensagem(mensagemSessaoIndisponivel(), true);
+    return;
+  }
   if (!window.confirm("Apagar esta cartinha enviada?")) return;
   botao.disabled = true;
   botao.classList.add("is-loading");
@@ -492,21 +508,7 @@ async function apagarEnviada(cartinha, botao) {
   }
 }
 
-async function iniciarPagina() {
-  utilizadorActual = await iniciarPaginaProtegida();
-  if (!utilizadorActual) return;
-  const uidOutro = outroUid(utilizadorActual.uid);
-  if (!uidOutro) {
-    mostrarMensagem("Esta conta não corresponde a um dos dois membros do nosso cantinho.", true);
-    return;
-  }
-
-  [nomeActual, nomeDestinatario] = await Promise.all([
-    nomeDe(utilizadorActual.uid),
-    nomeDe(uidOutro)
-  ]);
-  document.querySelector("#cartinha-para").value = nomeDestinatario;
-
+function registarEventosCartinhas() {
   separadores.forEach((separador, indice) => {
     separador.addEventListener("click", () => trocarSeparador(separador));
     separador.addEventListener("keydown", (evento) => seleccionarTabPorTeclado(evento, indice));
@@ -527,39 +529,72 @@ async function iniciarPagina() {
     const cartinha = obterCartinha(cartao.dataset.cartinhaId);
     if (cartinha) abrirCartinha(cartinha, cartao);
   });
-
-  onSnapshot(coleccaoCartinhas, (snapshot) => {
-    if (carregamentoInicialConcluido) {
-      for (const alteracao of snapshot.docChanges()) {
-        const novaCartinha = alteracao.doc.data();
-        if (
-          alteracao.type === "added"
-          && novaCartinha.destinatarioUid === utilizadorActual.uid
-          && novaCartinha.remetenteUid !== utilizadorActual.uid
-        ) {
-          mostrarToast(`Chegou uma cartinha de ${novaCartinha.remetenteNome || "o teu amor"} ☯`);
-        }
-      }
-    } else {
-      carregamentoInicialConcluido = true;
-    }
-    cartinhasActuales = snapshot.docs.map((documento) => ({ id: documento.id, ...documento.data() }));
-    renderizarListas();
-    if (!dialogoLeitura.open && document.querySelector("#cartinha-id").value) {
-      const emEdicao = obterCartinha(document.querySelector("#cartinha-id").value);
-      if (!emEdicao || emEdicao.aberta === true) {
-        formulario.reset();
-        document.querySelector("#cartinha-id").value = "";
-        document.querySelector("#rotulo-enviar").textContent = "Enviar cartinha";
-        document.querySelector("#cartinha-para").value = nomeDestinatario;
-        actualizarCompositor();
-        mostrarMensagem("Esta cartinha foi aberta; as alterações já não estão disponíveis.", true);
-      }
-    }
-  }, (erro) => {
-    registarErro("Falha ao carregar as cartinhas.", erro);
-    mostrarMensagem(mensagemErro(erro), true);
-  });
 }
 
+async function iniciarPagina() {
+  try {
+    utilizadorActual = await iniciarPaginaProtegida();
+    if (!utilizadorActual) {
+      estadoSessao = "falhou";
+      mostrarMensagem(mensagemSessaoIndisponivel(), true);
+      return;
+    }
+    estadoSessao = "pronta";
+    const uidOutro = outroUid(utilizadorActual.uid);
+    if (!uidOutro) {
+      mostrarMensagem("Esta conta não corresponde a um dos dois membros do nosso cantinho.", true);
+      return;
+    }
+
+    [nomeActual, nomeDestinatario] = await Promise.all([
+      nomeDe(utilizadorActual.uid),
+      nomeDe(uidOutro)
+    ]);
+    document.querySelector("#cartinha-para").value = nomeDestinatario;
+
+    try {
+      onSnapshot(coleccaoCartinhas, (snapshot) => {
+        if (carregamentoInicialConcluido) {
+          for (const alteracao of snapshot.docChanges()) {
+            const novaCartinha = alteracao.doc.data();
+            if (
+              alteracao.type === "added"
+              && novaCartinha.destinatarioUid === utilizadorActual.uid
+              && novaCartinha.remetenteUid !== utilizadorActual.uid
+            ) {
+              mostrarToast(`Chegou uma cartinha de ${novaCartinha.remetenteNome || "o teu amor"} ☯`);
+            }
+          }
+        } else {
+          carregamentoInicialConcluido = true;
+        }
+        cartinhasActuales = snapshot.docs.map((documento) => ({ id: documento.id, ...documento.data() }));
+        renderizarListas();
+        if (!dialogoLeitura.open && document.querySelector("#cartinha-id").value) {
+          const emEdicao = obterCartinha(document.querySelector("#cartinha-id").value);
+          if (!emEdicao || emEdicao.aberta === true) {
+            formulario.reset();
+            document.querySelector("#cartinha-id").value = "";
+            document.querySelector("#rotulo-enviar").textContent = "Enviar cartinha";
+            document.querySelector("#cartinha-para").value = nomeDestinatario;
+            actualizarCompositor();
+            mostrarMensagem("Esta cartinha foi aberta; as alterações já não estão disponíveis.", true);
+          }
+        }
+      }, (erro) => {
+        registarErro("Falha ao carregar as cartinhas.", erro);
+        mostrarMensagem(mensagemErro(erro), true);
+      });
+    } catch (erro) {
+      registarErro("Não foi possível iniciar a leitura das cartinhas.", erro);
+      mostrarMensagem(mensagemErro(erro), true);
+    }
+  } catch (erro) {
+    estadoSessao = "falhou";
+    registarErro("Falha ao iniciar a página das cartinhas.", erro);
+    mostrarMensagem(mensagemErro(erro), true);
+  }
+}
+
+registarEventosCartinhas();
 iniciarPagina();

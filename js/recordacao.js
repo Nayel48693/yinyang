@@ -20,6 +20,7 @@ const etiquetasTempo = [
 ];
 const estilosPermitidos = new Set(["campo-flores", "primeiro-date", "pedido", "encontro", "noite", "simples"]);
 let recordacaoActual = null;
+let utilizadorActual = null;
 
 function mostrarMensagem(texto, erro = false, alvo = mensagem) {
   alvo.textContent = texto;
@@ -108,6 +109,10 @@ function renderizarRecordacao(recordacao) {
 
 async function guardarEdicao(evento) {
   evento.preventDefault();
+  if (!utilizadorActual) {
+    mostrarMensagem("Não foi possível confirmar a sessão. Inicia sessão novamente antes de guardar.", true, document.querySelector("#mensagem-edicao"));
+    return;
+  }
   if (!recordacaoActual) return;
 
   const botao = formulario.querySelector("button[type='submit']");
@@ -161,6 +166,10 @@ async function guardarEdicao(evento) {
 
 async function apagarRecordacao() {
   if (!recordacaoActual) return;
+  if (!utilizadorActual) {
+    mostrarMensagem("Não foi possível confirmar a sessão. Inicia sessão novamente antes de apagar.", true);
+    return;
+  }
   if (!window.confirm(`Apagar a recordação «${recordacaoActual.titulo}»? Esta acção não pode ser desfeita.`)) return;
   const botao = document.querySelector("#apagar-recordacao");
   botao.disabled = true;
@@ -178,48 +187,78 @@ async function apagarRecordacao() {
 }
 
 async function iniciarPagina() {
-  const utilizador = await iniciarPaginaProtegida();
-  if (!utilizador) return;
-  document.addEventListener("tema:alterado", (evento) => {
-    if (!recordacaoActual) return;
-    const tema = evento.detail?.temaEfectivo || evento.detail?.tema || "campo";
-    iniciarEfeitos(tema, conteudo.dataset.estiloRecordacao || "campo-flores");
-  });
-
-  const id = new URLSearchParams(window.location.search).get("id");
-  if (!id) {
-    mostrarMensagem("Não encontrámos esta recordação. Volta à lista das nossas memórias.", true);
-    return;
-  }
-
-  document.querySelector("#editar-recordacao").addEventListener("click", () => {
-    formulario.hidden = !formulario.hidden;
-    if (!formulario.hidden) {
-      actualizarFormulario(recordacaoActual);
-      formulario.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
-  document.querySelector("#cancelar-edicao").addEventListener("click", () => {
-    formulario.hidden = true;
-    if (recordacaoActual) actualizarFormulario(recordacaoActual);
-  });
-  document.querySelector("#apagar-recordacao").addEventListener("click", apagarRecordacao);
-  formulario.addEventListener("submit", guardarEdicao);
-
-  onSnapshot(doc(db, "recordacoes", id), (snapshot) => {
-    if (!snapshot.exists()) {
-      conteudo.hidden = true;
-      mostrarMensagem("Esta recordação já não está na nossa lista.", true);
+  try {
+    utilizadorActual = await iniciarPaginaProtegida();
+    if (!utilizadorActual) {
+      mostrarMensagem("Não foi possível confirmar a sessão. Inicia sessão para abrir esta recordação.", true);
       return;
     }
-    renderizarRecordacao({ id: snapshot.id, ...snapshot.data() });
-    mensagem.textContent = "";
-  }, (erro) => {
-    console.error("Não foi possível carregar esta recordação.", erro);
-    mostrarMensagem("Não foi possível abrir esta memória. Verifica as regras do Firestore.", true);
-  });
 
-  window.setInterval(renderizarContagem, 1000);
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) {
+      mostrarMensagem("Não encontrámos esta recordação. Volta à lista das nossas memórias.", true);
+      return;
+    }
+
+    try {
+      onSnapshot(doc(db, "recordacoes", id), (snapshot) => {
+        if (!snapshot.exists()) {
+          conteudo.hidden = true;
+          mostrarMensagem("Esta recordação já não está na nossa lista.", true);
+          return;
+        }
+        renderizarRecordacao({ id: snapshot.id, ...snapshot.data() });
+        mensagem.textContent = "";
+      }, (erro) => {
+        console.error("Não foi possível carregar esta recordação.", {
+          codigo: erro.code || "erro-local",
+          mensagem: erro.message || "Sem detalhes fornecidos."
+        }, erro);
+        const detalhe = erro.code
+          ? `Firebase ${erro.code}: ${erro.message || "Sem detalhes fornecidos."}`
+          : erro.message || "Erro sem detalhes fornecidos.";
+        mostrarMensagem(`Não foi possível abrir esta memória. ${detalhe}`, true);
+      });
+    } catch (erro) {
+      console.error("Não foi possível iniciar a leitura desta recordação.", erro);
+      mostrarMensagem(`Não foi possível carregar esta memória. ${erro.message || "Erro sem detalhes fornecidos."}`, true);
+    }
+
+    window.setInterval(renderizarContagem, 1000);
+  } catch (erro) {
+    console.error("Falha ao iniciar a página da recordação.", {
+      codigo: erro.code || "erro-local",
+      mensagem: erro.message || "Sem detalhes fornecidos."
+    }, erro);
+    const detalhe = erro.code
+      ? `Firebase ${erro.code}: ${erro.message || "Sem detalhes fornecidos."}`
+      : erro.message || "Erro sem detalhes fornecidos.";
+    mostrarMensagem(`Não foi possível validar a sessão ou preparar esta página. ${detalhe}`, true);
+  }
 }
+
+document.addEventListener("tema:alterado", (evento) => {
+  if (!recordacaoActual) return;
+  const tema = evento.detail?.temaEfectivo || evento.detail?.tema || "campo";
+  iniciarEfeitos(tema, conteudo.dataset.estiloRecordacao || "campo-flores");
+});
+document.querySelector("#editar-recordacao").addEventListener("click", () => {
+  if (!recordacaoActual) {
+    mostrarMensagem("A recordação ainda está a carregar. Aguarda um momento.", true);
+    return;
+  }
+  formulario.hidden = !formulario.hidden;
+  if (!formulario.hidden) {
+    actualizarFormulario(recordacaoActual);
+    formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#editar-titulo").focus({ preventScroll: true });
+  }
+});
+document.querySelector("#cancelar-edicao").addEventListener("click", () => {
+  formulario.hidden = true;
+  if (recordacaoActual) actualizarFormulario(recordacaoActual);
+});
+document.querySelector("#apagar-recordacao").addEventListener("click", apagarRecordacao);
+formulario.addEventListener("submit", guardarEdicao);
 
 iniciarPagina();

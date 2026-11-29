@@ -23,6 +23,8 @@ const lightbox = document.querySelector("#gallery-lightbox");
 const lightboxImagem = document.querySelector("#gallery-lightbox-image");
 const coleccaoFotos = collection(db, "fotos");
 const documentoMarcos = doc(db, "configuracoes", "galeria");
+let utilizadorActual = null;
+let estadoSessao = "a-iniciar";
 
 function escaparHtml(valor) {
   return String(valor ?? "").replace(/[&<>"']/g, (caracter) => ({
@@ -47,6 +49,23 @@ function mostrarMensagem(texto, erro = false) {
   mensagem.classList.toggle("is-error", erro);
 }
 
+function mostrarErroTecnico(contexto, erro, texto) {
+  const codigo = typeof erro?.code === "string" ? erro.code : "";
+  const mensagemOriginal = erro?.message || "Sem detalhes fornecidos.";
+  console.error(contexto, {
+    codigo: codigo || "erro-local",
+    mensagem: mensagemOriginal
+  }, erro);
+  const detalhe = codigo ? `Firebase ${codigo}: ${mensagemOriginal}` : mensagemOriginal;
+  mostrarMensagem(`${texto} ${detalhe}`, true);
+}
+
+function mensagemSessaoIndisponivel() {
+  return estadoSessao === "a-iniciar"
+    ? "A sessão ainda está a ser confirmada. Aguarda um momento e tenta novamente."
+    : "Não foi possível confirmar a sessão. Inicia sessão novamente antes de alterar a galeria.";
+}
+
 function actualizarBarra(item, progresso, estado) {
   item.querySelector("progress").value = progresso;
   item.querySelector(".gallery-upload-status").textContent = estado;
@@ -63,7 +82,7 @@ function criarLinhaEnvio(file) {
   return item;
 }
 
-async function enviarFotografias(files, utilizador) {
+async function enviarFotografias(files) {
   for (const file of files) {
     const item = criarLinhaEnvio(file);
     try {
@@ -77,14 +96,13 @@ async function enviarFotografias(files, utilizador) {
         publicId: imagem.publicId,
         titulo: "",
         data: dataLocalISO(),
-        autorUid: utilizador.uid,
+        autorUid: utilizadorActual.uid,
         criadoEm: serverTimestamp()
       });
       actualizarBarra(item, 100, "Adicionada à galeria");
     } catch (error) {
-      console.error(`Não foi possível adicionar ${file.name} à galeria.`, error);
       actualizarBarra(item, 0, "Falhou");
-      mostrarMensagem(`${file.name}: ${error.message}`, true);
+      mostrarErroTecnico(`Não foi possível adicionar ${file.name} à galeria.`, error, `${file.name}:`);
     }
   }
 }
@@ -145,6 +163,10 @@ async function verificarMarcoFotografias(total) {
 
 async function guardarMetadados(evento) {
   evento.preventDefault();
+  if (!utilizadorActual) {
+    mostrarMensagem(mensagemSessaoIndisponivel(), true);
+    return;
+  }
   const formulario = evento.target.closest("[data-photo-form]");
   if (!formulario) return;
 
@@ -157,12 +179,19 @@ async function guardarMetadados(evento) {
     });
     mostrarMensagem("Os dados da fotografia foram guardados.");
   } catch (error) {
-    console.error("Não foi possível actualizar os dados da fotografia.", error);
-    mostrarMensagem("Não foi possível guardar as alterações. Tenta novamente.", true);
+    mostrarErroTecnico(
+      "Não foi possível actualizar os dados da fotografia.",
+      error,
+      "Não foi possível guardar as alterações."
+    );
   }
 }
 
 async function apagarFotografia(botao) {
+  if (!utilizadorActual) {
+    mostrarMensagem(mensagemSessaoIndisponivel(), true);
+    return;
+  }
   const fotoId = botao.dataset.photoId;
   if (!window.confirm("Queres apagar esta fotografia da galeria?")) return;
 
@@ -171,22 +200,28 @@ async function apagarFotografia(botao) {
     await deleteDoc(doc(db, "fotos", fotoId));
     mostrarMensagem("A fotografia foi removida da galeria.");
   } catch (error) {
-    console.error("Não foi possível remover a fotografia da galeria.", error);
-    mostrarMensagem("Não foi possível apagar a fotografia. Tenta novamente.", true);
+    mostrarErroTecnico(
+      "Não foi possível remover a fotografia da galeria.",
+      error,
+      "Não foi possível apagar a fotografia."
+    );
   }
 }
 
-async function iniciarGaleria() {
-  const utilizador = await iniciarPaginaProtegida();
-  if (!utilizador) return;
-
+function registarEventosGaleria() {
   entradaFicheiros.addEventListener("change", async () => {
     const files = Array.from(entradaFicheiros.files || []);
     mostrarMensagem("");
     contadorFicheiros.textContent = files.length
       ? `${files.length} ${files.length === 1 ? "fotografia seleccionada" : "fotografias seleccionadas"}`
       : "Ainda não escolheste fotografias.";
-    if (files.length) await enviarFotografias(files, utilizador);
+    if (!files.length) return;
+    if (!utilizadorActual) {
+      mostrarMensagem(mensagemSessaoIndisponivel(), true);
+      entradaFicheiros.value = "";
+      return;
+    }
+    await enviarFotografias(files);
     entradaFicheiros.value = "";
   });
 
@@ -212,17 +247,51 @@ async function iniciarGaleria() {
     lightboxImagem.removeAttribute("src");
     lightboxImagem.alt = "";
   });
-
-  onSnapshot(coleccaoFotos, (snapshot) => {
-    renderizarFotografias(snapshot);
-    verificarMarcoFotografias(snapshot.size).catch((error) => {
-      console.error("Não foi possível guardar o marco de fotografias.", error);
-      mostrarMensagem("Não foi possível verificar o marco das dez fotografias.", true);
-    });
-  }, (error) => {
-    console.error("Não foi possível carregar a galeria.", error);
-    mostrarMensagem("Não foi possível carregar as fotografias. Verifica as regras do Firestore.", true);
-  });
 }
 
+async function iniciarGaleria() {
+  try {
+    utilizadorActual = await iniciarPaginaProtegida();
+    if (!utilizadorActual) {
+      estadoSessao = "falhou";
+      mostrarMensagem(mensagemSessaoIndisponivel(), true);
+      return;
+    }
+    estadoSessao = "pronta";
+
+    try {
+      onSnapshot(coleccaoFotos, (snapshot) => {
+        renderizarFotografias(snapshot);
+        verificarMarcoFotografias(snapshot.size).catch((error) => {
+          mostrarErroTecnico(
+            "Não foi possível guardar o marco de fotografias.",
+            error,
+            "Não foi possível verificar o marco das dez fotografias."
+          );
+        });
+      }, (error) => {
+        mostrarErroTecnico(
+          "Não foi possível carregar a galeria.",
+          error,
+          "Não foi possível carregar as fotografias."
+        );
+      });
+    } catch (error) {
+      mostrarErroTecnico(
+        "Não foi possível iniciar a leitura da galeria.",
+        error,
+        "Não foi possível ligar a galeria ao Firestore."
+      );
+    }
+  } catch (error) {
+    estadoSessao = "falhou";
+    mostrarErroTecnico(
+      "Falha ao iniciar a página protegida da galeria.",
+      error,
+      "Não foi possível validar a sessão ou preparar a navegação."
+    );
+  }
+}
+
+registarEventosGaleria();
 iniciarGaleria();
