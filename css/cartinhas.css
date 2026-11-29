@@ -8,20 +8,22 @@
 .cartinhas-badge[hidden] { display: none; }
 .cartinhas-painel[hidden] { display: none; }
 .form-cartinha { padding: clamp(1rem, 4vw, 1.6rem); border: 1px solid var(--cor-borda); border-radius: 1.4rem; background: color-mix(in srgb, var(--cor-bochecha) 7%, var(--cor-superficie)); }
-.cartinha-destinatario { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.cartinha-destinatario { display: grid; grid-template-columns: auto minmax(0, 20rem); align-items: center; gap: .6rem; margin-bottom: 1rem; }
 .cartinha-destinatario label, .cartinha-opcoes label { color: var(--cor-texto); font-weight: 700; }
-.cartinha-destinatario input { width: min(100%, 20rem); padding: .55rem .7rem; border: 1px solid var(--cor-borda); border-radius: 999px; background: var(--cor-superficie); color: var(--cor-realce); font-family: "Kalam", cursive; font-weight: 700; }
+.cartinha-destinatario input:not([type="checkbox"]) { width: 100%; padding: .55rem .7rem; border: 1px solid var(--cor-borda); border-radius: 999px; background: var(--cor-superficie); color: var(--cor-realce); font-family: "Kalam", cursive; font-weight: 700; }
+.cartinha-apelido-guardar { grid-column: 2; display: flex; align-items: center; gap: .4rem; color: var(--cor-texto-suave) !important; font-size: .8rem; font-weight: 500 !important; }
+.cartinha-apelido-guardar input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--cor-realce); }
 .cartinhas-pagina .campo-romantico { width: 100%; min-height: 44px; padding: .65rem .75rem; border: 1px solid var(--cor-borda); border-radius: .75rem; background: var(--cor-input); color: var(--cor-texto); }
 .cartinha-escrita-layout { display: grid; gap: 1.4rem; }
 .carta-envelope-area { min-width: 0; padding-top: 4.5rem; }
-.carta-envelope { position: relative; width: min(100%, 390px); height: 220px; margin: 0 auto; perspective: 900px; }
+.carta-envelope { position: relative; width: min(100%, 390px); height: 220px; margin: 0 auto; perspective: 900px; transition: margin-top .5s ease; }
 .envelope-corpo { position: absolute; z-index: 1; inset: 14% 0 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--cor-realce) 35%, var(--cor-borda)); border-radius: .6rem; background: var(--cor-envelope-creme); box-shadow: 0 14px 28px color-mix(in srgb, var(--cor-texto) 12%, transparent); }
 .carta-envelope[data-envelope="vermelho"] .envelope-corpo { background: var(--cor-envelope-vermelho); }
 .carta-envelope[data-envelope="rosa"] .envelope-corpo { background: var(--cor-envelope-rosa); }
 .carta-envelope[data-envelope="kraft"] .envelope-corpo { background: var(--cor-envelope-kraft); }
 .carta-envelope[data-envelope="creme"] .envelope-corpo { background: var(--cor-envelope-creme); }
-.envelope-papel-animacao { position: absolute; z-index: 2; top: -25%; left: 7%; width: 86%; height: 88%; transform-origin: center bottom; }
-.envelope-papel-animacao textarea { display: block; width: 100%; height: 100%; padding: 1rem .85rem; resize: none; border: 1px solid var(--cor-borda); border-radius: .3rem; background-color: var(--cor-papel-creme); background-image: repeating-linear-gradient(to bottom, transparent 0 1.65rem, color-mix(in srgb, var(--cor-realce) 16%, transparent) 1.68rem 1.72rem); color: var(--cor-texto); font-family: "Kalam", cursive; font-size: 1rem; line-height: 1.72rem; outline-color: var(--cor-realce); }
+.envelope-papel-animacao { position: absolute; z-index: 2; top: -25%; left: 7%; width: 86%; height: 88%; transform-origin: center bottom; transition: height .18s ease, transform .5s ease; }
+.envelope-papel-animacao textarea { display: block; width: 100%; min-height: 180px; height: 100%; padding: 1rem .85rem; overflow-x: hidden; resize: none; border: 1px solid var(--cor-borda); border-radius: .3rem; background-color: var(--cor-papel-creme); background-image: repeating-linear-gradient(to bottom, transparent 0 1.65rem, color-mix(in srgb, var(--cor-realce) 16%, transparent) 1.68rem 1.72rem); color: var(--cor-texto); font-family: "Kalam", cursive; font-size: 1rem; line-height: 1.72rem; outline-color: var(--cor-realce); }
 .envelope-papel-animacao textarea::placeholder { color: var(--cor-texto-suave); opacity: .8; }
 .carta-envelope[data-papel="rosa"] .envelope-papel-animacao textarea { background-color: var(--cor-papel-rosa); }
 .carta-envelope[data-papel="kraft"] .envelope-papel-animacao textarea { background-color: var(--cor-papel-kraft); }
@@ -31,17 +33,29 @@
 .carta-envelope[data-envelope="rosa"] .envelope-bolso { background: color-mix(in srgb, var(--cor-envelope-rosa) 78%, var(--cor-superficie)); }
 .carta-envelope[data-envelope="kraft"] .envelope-bolso { background: color-mix(in srgb, var(--cor-envelope-kraft) 80%, var(--cor-dourado)); }
 .carta-envelope[data-envelope="creme"] .envelope-bolso { background: color-mix(in srgb, var(--cor-envelope-creme) 82%, var(--cor-dourado)); }
-.envelope-aba { position: absolute; z-index: 4; top: 14%; left: 0; width: 100%; height: 48%; clip-path: polygon(0 0, 100% 0, 50% 100%); background: color-mix(in srgb, var(--cor-envelope-creme) 74%, var(--cor-realce)); transform-origin: top center; backface-visibility: visible; }
+.envelope-aba { position: absolute; z-index: 4; top: 14%; left: 0; width: 100%; height: 48%; clip-path: polygon(0 0, 100% 0, 50% 100%); background: color-mix(in srgb, var(--cor-envelope-creme) 74%, var(--cor-realce)); transform: rotateX(0deg); transform-origin: top center; backface-visibility: visible; transition: transform .32s ease; }
 .carta-envelope[data-envelope="vermelho"] .envelope-aba { background: color-mix(in srgb, var(--cor-envelope-vermelho) 80%, var(--cor-bochecha)); }
 .carta-envelope[data-envelope="rosa"] .envelope-aba { background: color-mix(in srgb, var(--cor-envelope-rosa) 75%, var(--cor-bochecha)); }
 .carta-envelope[data-envelope="kraft"] .envelope-aba { background: color-mix(in srgb, var(--cor-envelope-kraft) 78%, var(--cor-dourado)); }
 .carta-envelope[data-envelope="creme"] .envelope-aba { background: color-mix(in srgb, var(--cor-envelope-creme) 76%, var(--cor-dourado)); }
+.carta-envelope.is-writing { margin-top: calc(var(--altura-papel, 180px) + 1rem); }
+.carta-envelope.is-writing .envelope-papel-animacao { top: 0; z-index: 6; height: var(--altura-papel, 180px); transform: translateY(calc(-100% - 1rem)); }
+.carta-envelope.is-writing .envelope-aba { transform: rotateX(180deg); }
+.carta-envelope.is-sending .envelope-papel-animacao { z-index: 2; }
+.carta-envelope.is-motionless { opacity: 0; transform: translate(110vw, -35vh) rotate(24deg) scale(.72); }
+.carta-envelope.is-motionless .envelope-papel-animacao { transform: translateY(45%) scaleY(.12); clip-path: inset(0 0 70% 0); }
+.carta-envelope.is-motionless .envelope-aba { transform: rotateX(0deg); }
 .selo-yin { position: absolute; z-index: 5; top: 54%; left: 50%; display: grid; width: 2.8rem; height: 2.8rem; place-items: center; border: 2px solid color-mix(in srgb, var(--cor-dourado) 65%, var(--cor-erro)); border-radius: 50%; background: var(--cor-erro); box-shadow: 0 4px 10px color-mix(in srgb, var(--cor-texto) 22%, transparent); color: var(--cor-superficie); font-size: 1.8rem; transform: translate(-50%, -50%); }
 .brilho-envio { position: absolute; z-index: 6; top: 44%; left: 50%; color: var(--cor-dourado); font-size: 1.35rem; letter-spacing: .65rem; opacity: 0; pointer-events: none; transform: translateX(-50%); }
 .carta-envelope.is-sending { z-index: 10; }
 .envelope-instrucao { margin: .55rem 0; color: var(--cor-texto-suave); font-family: "Kalam", cursive; text-align: center; }
 .cartinha-opcoes { display: grid; align-content: start; gap: .55rem; }
 .cartinha-opcoes label:not(:first-child) { margin-top: .55rem; }
+.cartinhas-pagina .botao-romantico { position: relative; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: .5rem; padding: .65rem .95rem; overflow: hidden; border: 1px solid var(--cor-borda); border-radius: 999px; cursor: pointer; font-weight: 700; text-align: center; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+.cartinhas-pagina .botao-principal { border-color: var(--cor-realce); background: var(--cor-realce); color: var(--cor-superficie); }
+.cartinhas-pagina .botao-romantico:hover { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--cor-realce) 20%, transparent); }
+.cartinhas-pagina .botao-romantico:active { transform: scale(.97); }
+.cartinhas-pagina .botao-romantico:disabled { cursor: wait; opacity: .7; }
 .cartinha-contador { margin: .4rem 0; color: var(--cor-texto-suave); font-size: .82rem; text-align: right; }
 .cartinha-contador.quase-cheio { color: var(--cor-erro); }
 .cartinha-loading { display: none; width: 1.25rem; height: 1.25rem; font-size: 1.2rem; }
@@ -107,4 +121,5 @@
 @media (prefers-reduced-motion: reduce) {
   .envelope-recebido.is-nova { animation: none; }
   .mini-envelope-papel, .mini-envelope-flap { transition: none; }
+  .carta-envelope, .envelope-papel-animacao, .envelope-aba { transition: none; }
 }

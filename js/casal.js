@@ -25,6 +25,22 @@ export async function nomeDe(uid) {
   }
 }
 
+export async function apelidoParaOutroDe(uid) {
+  const destinoUid = outroUid(uid);
+  if (!destinoUid) return nomeDe(null);
+
+  try {
+    const perfil = await getDoc(doc(db, "users", uid));
+    const apelido = perfil.exists() && typeof perfil.data().apelidoParaOutro === "string"
+      ? perfil.data().apelidoParaOutro.trim()
+      : "";
+    return apelido || nomeDe(destinoUid);
+  } catch (error) {
+    console.error(`Não foi possível carregar o apelido associado a ${uid}.`, error);
+    return nomeDe(destinoUid);
+  }
+}
+
 export function perfilPadrao(uid) {
   if (uid === UID_ELE) return { nome: "Ele", cor: "#64845c", papel: "ele" };
   if (uid === UID_ELA) return { nome: "Ela", cor: "#9474a4", papel: "ela" };

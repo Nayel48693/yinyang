@@ -5,7 +5,7 @@
     <meta name="theme-color" content="#f5f0e5"><title>Definições — Yin Yang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css"><link rel="stylesheet" href="./css/definicoes.css">
     <script type="module" src="./js/definicoes.js"></script>
   </head>
   <body>
@@ -30,6 +30,18 @@
         </label>
         <p id="mensagem-efeitos" class="efeitos-mensagem" aria-live="polite"></p>
         <p class="efeitos-nota">O sistema também respeita a preferência de movimento reduzido do dispositivo.</p>
+      </section>
+      <section class="nomes-apelidos-definicoes" aria-labelledby="titulo-nomes-apelidos">
+        <h2 id="titulo-nomes-apelidos">Nomes e apelidos</h2>
+        <p>Escolhe como aparecem os nossos nomes e como chamas o teu amor nas cartinhas.</p>
+        <form id="form-nomes-apelidos">
+          <label for="perfil-nome">O meu nome</label>
+          <input id="perfil-nome" name="nome" type="text" maxlength="40" required autocomplete="name">
+          <label for="perfil-apelido">Como chamo o meu amor</label>
+          <input id="perfil-apelido" name="apelidoParaOutro" type="text" maxlength="40" required autocomplete="off">
+          <button class="botao-romantico botao-principal" type="submit">Guardar</button>
+          <p id="mensagem-nomes-apelidos" class="mensagem-pagina" role="status" aria-live="polite"></p>
+        </form>
       </section>
     </main>
     <div id="app-footer"></div>

@@ -5,11 +5,12 @@ import {
   onSnapshot,
   runTransaction,
   serverTimestamp,
+  setDoc,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { iniciarPaginaProtegida } from "./app-shell.js";
 import { db } from "./firebase.js";
-import { nomeDe, outroUid } from "./casal.js";
+import { apelidoParaOutroDe, nomeDe, outroUid } from "./casal.js";
 import { mostrarToast } from "./toast.js";
 
 const coleccaoCartinhas = collection(db, "cartinhas");
@@ -36,7 +37,7 @@ const coresPapel = new Set(["creme", "rosa", "kraft", "branco"]);
 const coresEnvelope = new Set(["vermelho", "creme", "rosa", "kraft"]);
 let utilizadorActual = null;
 let nomeActual = "";
-let nomeDestinatario = "";
+let apelidoGuardado = "";
 let cartinhasActuales = [];
 let carregamentoInicialConcluido = false;
 let animacoesEnvio = [];
@@ -122,6 +123,37 @@ function actualizarCompositor() {
   envelopeCompositor.dataset.envelope = campoEnvelope.value;
   document.querySelector("#contador-caracteres").textContent = String(campoTexto.value.length);
   document.querySelector(".cartinha-contador").classList.toggle("quase-cheio", campoTexto.value.length >= 1800);
+  envelopeCompositor.classList.toggle(
+    "is-writing",
+    campoTexto.value.length > 0 || document.activeElement === campoTexto
+  );
+  ajustarAlturaPapel();
+}
+
+function ajustarAlturaPapel() {
+  const alturaViewport = window.visualViewport?.height || window.innerHeight;
+  const alturaMaxima = Math.max(180, alturaViewport * 0.6);
+  campoTexto.style.height = "auto";
+  const alturaPapel = Math.min(alturaMaxima, Math.max(180, campoTexto.scrollHeight));
+  campoTexto.style.height = `${alturaPapel}px`;
+  campoTexto.style.overflowY = campoTexto.scrollHeight > alturaMaxima ? "auto" : "hidden";
+  envelopeCompositor.style.setProperty("--altura-papel", `${alturaPapel}px`);
+}
+
+function manterEditorVisivel(centrarPapel = false) {
+  const telemovel = window.visualViewport && window.matchMedia("(max-width: 719px)").matches;
+  if (!centrarPapel && !telemovel) return;
+  requestAnimationFrame(() => {
+    if (centrarPapel && document.activeElement === campoTexto) {
+      papelAnimacao.scrollIntoView({
+        block: "center",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      });
+    }
+    if (telemovel) {
+      document.querySelector("#enviar-cartinha").scrollIntoView({ block: "nearest", behavior: "auto" });
+    }
+  });
 }
 
 function animacaoPermitida() {
@@ -142,14 +174,19 @@ function executarAnimacao(elemento, quadros, duracao, atraso = 0, opcoes = {}) {
 }
 
 async function animarEnvio() {
-  if (!animacaoPermitida()) return;
-
   envelopeCompositor.classList.add("is-sending");
   seloEnvio.hidden = true;
   brilhoEnvio.hidden = false;
+  if (!animacaoPermitida()) {
+    envelopeCompositor.classList.add("is-motionless");
+    seloEnvio.hidden = false;
+    return;
+  }
+
   try {
+    const transformacaoActual = getComputedStyle(papelAnimacao).transform;
     await executarAnimacao(papelAnimacao, [
-      { transform: "translateY(0) scaleY(1)", clipPath: "inset(0 0 0 0)" },
+      { transform: transformacaoActual, clipPath: "inset(0 0 0 0)" },
       { transform: "translateY(0) scaleY(.66)", clipPath: "inset(0 0 34% 0)" }
     ], 280);
     await executarAnimacao(papelAnimacao, [
@@ -158,11 +195,11 @@ async function animarEnvio() {
     ], 280);
     await executarAnimacao(papelAnimacao, [
       { transform: "translateY(0) scaleY(.33)" },
-      { transform: "translateY(88%) scaleY(.12)" }
+      { transform: "translateY(45%) scaleY(.12)" }
     ], 280);
     await executarAnimacao(abaEnvelope, [
-      { transform: "rotateX(0deg)" },
-      { transform: "rotateX(180deg)" }
+      { transform: getComputedStyle(abaEnvelope).transform },
+      { transform: "rotateX(0deg)" }
     ], 320);
     seloEnvio.hidden = false;
     await executarAnimacao(seloEnvio, [
@@ -196,6 +233,7 @@ function reporCompositor() {
   seloEnvio.getAnimations().forEach((animacao) => animacao.cancel());
   brilhoEnvio.getAnimations().forEach((animacao) => animacao.cancel());
   envelopeCompositor.classList.remove("is-sending");
+  envelopeCompositor.classList.remove("is-motionless");
   seloEnvio.hidden = false;
   brilhoEnvio.hidden = true;
 }
@@ -207,12 +245,19 @@ async function guardarCartinha(evento) {
     return;
   }
   const texto = campoTexto.value.trim();
+  const campoDestinatario = document.querySelector("#cartinha-para");
+  const destinatarioNome = campoDestinatario.value.trim();
   const id = String(document.querySelector("#cartinha-id").value || "");
   const papel = campoPapel.value;
   const envelope = campoEnvelope.value;
   if (!texto || texto.length > 2000 || !coresPapel.has(papel) || !coresEnvelope.has(envelope)) {
     mostrarMensagem("Escreve a tua cartinha e confirma o papel e o envelope escolhidos.", true);
     campoTexto.focus();
+    return;
+  }
+  if (!destinatarioNome || destinatarioNome.length > 40) {
+    mostrarMensagem("Escreve um apelido para o destinatário, com até 40 caracteres.", true);
+    campoDestinatario.focus();
     return;
   }
 
@@ -223,6 +268,10 @@ async function guardarCartinha(evento) {
   formulario.setAttribute("aria-busy", "true");
   mostrarMensagem(id ? "A guardar as alterações…" : "A enviar a tua cartinha…");
   try {
+    if (document.querySelector("#guardar-apelido").checked) {
+      await setDoc(doc(db, "users", utilizadorActual.uid), { apelidoParaOutro: destinatarioNome }, { merge: true });
+      apelidoGuardado = destinatarioNome;
+    }
     if (id) {
       const referencia = doc(db, "cartinhas", id);
       await runTransaction(db, async (transaccao) => {
@@ -231,7 +280,7 @@ async function guardarCartinha(evento) {
         const dadosActuales = actual.data();
         if (dadosActuales.remetenteUid !== utilizadorActual.uid) throw new Error("Só quem escreveu pode editar esta cartinha.");
         if (dadosActuales.aberta === true) throw new Error("Esta cartinha já foi aberta e agora só pode ser lida.");
-        transaccao.update(referencia, { texto, papel, envelope });
+        transaccao.update(referencia, { texto, papel, envelope, destinatarioNome });
       });
       mostrarMensagem("A tua cartinha foi actualizada ☯");
     } else {
@@ -239,7 +288,7 @@ async function guardarCartinha(evento) {
         remetenteUid: utilizadorActual.uid,
         remetenteNome: nomeActual,
         destinatarioUid: outroUid(utilizadorActual.uid),
-        destinatarioNome: nomeDestinatario,
+        destinatarioNome,
         texto,
         papel,
         envelope,
@@ -262,7 +311,7 @@ async function guardarCartinha(evento) {
     formulario.reset();
     campoPapel.value = "creme";
     campoEnvelope.value = "creme";
-    document.querySelector("#cartinha-para").value = nomeDestinatario;
+    campoDestinatario.value = apelidoGuardado;
     actualizarCompositor();
     trocarSeparador(separadores.find((separador) => separador.dataset.tab === "enviadas"));
   } catch (erro) {
@@ -475,7 +524,7 @@ function prepararEdicao(cartinha) {
   campoPapel.value = coresPapel.has(cartinha.papel) ? cartinha.papel : "creme";
   campoEnvelope.value = coresEnvelope.has(cartinha.envelope) ? cartinha.envelope : "creme";
   document.querySelector("#rotulo-enviar").textContent = "Guardar alterações";
-  document.querySelector("#cartinha-para").value = cartinha.destinatarioNome || nomeDestinatario;
+  document.querySelector("#cartinha-para").value = cartinha.destinatarioNome || apelidoGuardado;
   actualizarCompositor();
   mostrarMensagem("A cartinha ainda não foi aberta; podes editar as palavras.");
   trocarSeparador(separadores.find((separador) => separador.dataset.tab === "escrever"));
@@ -514,9 +563,18 @@ function registarEventosCartinhas() {
     separador.addEventListener("keydown", (evento) => seleccionarTabPorTeclado(evento, indice));
   });
   campoTexto.addEventListener("input", actualizarCompositor);
+  campoTexto.addEventListener("focus", () => {
+    actualizarCompositor();
+    manterEditorVisivel(true);
+  });
+  campoTexto.addEventListener("blur", actualizarCompositor);
   campoPapel.addEventListener("change", actualizarCompositor);
   campoEnvelope.addEventListener("change", actualizarCompositor);
   actualizarCompositor();
+  window.visualViewport?.addEventListener("resize", () => {
+    actualizarCompositor();
+    if (document.activeElement === campoTexto) manterEditorVisivel();
+  });
   formulario.addEventListener("submit", guardarCartinha);
   document.querySelector("#fechar-leitura").addEventListener("click", fecharDialogo);
   document.querySelector("#leitura-texto").textContent = "";
@@ -546,11 +604,11 @@ async function iniciarPagina() {
       return;
     }
 
-    [nomeActual, nomeDestinatario] = await Promise.all([
+    [nomeActual, apelidoGuardado] = await Promise.all([
       nomeDe(utilizadorActual.uid),
-      nomeDe(uidOutro)
+      apelidoParaOutroDe(utilizadorActual.uid)
     ]);
-    document.querySelector("#cartinha-para").value = nomeDestinatario;
+    document.querySelector("#cartinha-para").value = apelidoGuardado;
 
     try {
       onSnapshot(coleccaoCartinhas, (snapshot) => {
@@ -576,7 +634,7 @@ async function iniciarPagina() {
             formulario.reset();
             document.querySelector("#cartinha-id").value = "";
             document.querySelector("#rotulo-enviar").textContent = "Enviar cartinha";
-            document.querySelector("#cartinha-para").value = nomeDestinatario;
+            document.querySelector("#cartinha-para").value = apelidoGuardado;
             actualizarCompositor();
             mostrarMensagem("Esta cartinha foi aberta; as alterações já não estão disponíveis.", true);
           }

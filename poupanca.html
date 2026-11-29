@@ -5,8 +5,155 @@
     <meta name="theme-color" content="#f5f0e5"><title>Poupança — Yin Yang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css"><link rel="stylesheet" href="./css/poupanca.css">
     <script type="module" src="./js/poupanca.js"></script>
   </head>
-  <body><div id="app-navbar"></div><main class="page-content"><p class="eyebrow">Um sonho a dois</p><h1>Poupança</h1><p class="phase-note">A nossa poupança chega na Fase 5.</p></main><div id="app-footer"></div></body>
+  <body>
+    <div id="app-navbar"></div>
+    <main class="page-content poupanca-pagina">
+      <header class="poupanca-intro">
+        <p class="eyebrow">Um sonho a dois</p>
+        <h1>A nossa poupança</h1>
+        <p>Pequenos passos, guardados juntos, aproximam-nos do nosso sonho.</p>
+      </header>
+      <p id="poupanca-mensagem" class="poupanca-mensagem" role="status" aria-live="polite"></p>
+      <div id="poupanca-loading" class="poupanca-loading" role="status">
+        <span class="yin-spinner is-spinning" aria-hidden="true">☯</span>
+        <span>A carregar a nossa poupança…</span>
+      </div>
+      <div id="poupanca-conteudo" hidden>
+        <section class="poupanca-resumos" aria-label="Resumo da poupança">
+          <article class="poupanca-resumo poupanca-resumo-total">
+            <span>Total acumulado</span>
+            <strong id="resumo-acumulado" class="resumo-valor" data-valor-centimos="0">0 €</strong>
+          </article>
+          <article class="poupanca-resumo">
+            <span>Este mês</span>
+            <strong id="resumo-mes" class="resumo-valor" data-valor-centimos="0">0 €</strong>
+          </article>
+          <article class="poupanca-resumo">
+            <span id="rotulo-ele">Ele</span>
+            <strong id="resumo-ele" class="resumo-valor" data-valor-centimos="0">0 €</strong>
+          </article>
+          <article class="poupanca-resumo">
+            <span id="rotulo-ela">Ela</span>
+            <strong id="resumo-ela" class="resumo-valor" data-valor-centimos="0">0 €</strong>
+          </article>
+        </section>
+
+        <section class="poupanca-cartao form-poupanca-cartao" aria-labelledby="titulo-registar-poupanca">
+          <div class="poupanca-cartao-titulo">
+            <div>
+              <p class="eyebrow">Cada moedinha conta</p>
+              <h2 id="titulo-registar-poupanca">Registar poupança</h2>
+            </div>
+            <div id="animacao-mealheiro" class="mealheiro" aria-hidden="true">
+              <span class="mealheiro-moeda">☯</span>
+              <span class="mealheiro-base">♡</span>
+            </div>
+          </div>
+          <form id="form-poupanca" class="form-poupanca">
+            <input id="poupanca-id" type="hidden">
+            <div class="poupanca-campo">
+              <label for="poupanca-uid">Quem poupou?</label>
+              <select id="poupanca-uid" class="campo-romantico" required></select>
+            </div>
+            <div class="poupanca-campo">
+              <label for="poupanca-mes">Mês</label>
+              <input id="poupanca-mes" class="campo-romantico" type="month" required>
+            </div>
+            <div class="poupanca-campo">
+              <label for="poupanca-valor">Valor em euros</label>
+              <input id="poupanca-valor" class="campo-romantico" type="text" inputmode="decimal" maxlength="14" placeholder="Ex.: 12,50" required>
+            </div>
+            <div class="poupanca-campo poupanca-campo-nota">
+              <label for="poupanca-nota">Nota (opcional)</label>
+              <textarea id="poupanca-nota" class="campo-romantico" maxlength="280" rows="2" placeholder="Um pequeno detalhe sobre esta poupança"></textarea>
+            </div>
+            <div class="poupanca-acoes-formulario">
+              <button id="guardar-poupanca" class="botao-romantico botao-principal" type="submit">
+                <span class="yin-spinner" aria-hidden="true">☯</span>
+                <span id="rotulo-guardar-poupanca">Guardar poupança</span>
+              </button>
+              <button id="cancelar-edicao-poupanca" class="botao-romantico botao-secundario" type="button" hidden>Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="poupanca-cartao meta-poupanca" aria-labelledby="titulo-meta-poupanca">
+          <div class="poupanca-cartao-titulo">
+            <div>
+              <p class="eyebrow">O nosso próximo sonho</p>
+              <h2 id="titulo-meta-poupanca">Meta da poupança</h2>
+            </div>
+            <span class="meta-yin" aria-hidden="true">☯</span>
+          </div>
+          <form id="form-meta-poupanca" class="form-meta-poupanca">
+            <div class="poupanca-campo">
+              <label for="meta-valor">Meta em euros (opcional)</label>
+              <input id="meta-valor" class="campo-romantico" type="text" inputmode="decimal" maxlength="14" placeholder="Ex.: 1000,00">
+            </div>
+            <div class="poupanca-campo">
+              <label for="meta-descricao">Descrição</label>
+              <input id="meta-descricao" class="campo-romantico" type="text" maxlength="100" placeholder="Ex.: A nossa próxima viagem">
+            </div>
+            <button id="guardar-meta-poupanca" class="botao-romantico botao-secundario" type="submit">Guardar meta</button>
+          </form>
+          <div id="progresso-meta-wrap" class="progresso-meta-wrap" hidden>
+            <div class="progresso-meta-rotulos">
+              <strong id="progresso-meta-descricao"></strong>
+              <span id="progresso-meta-percentagem"></span>
+            </div>
+            <div id="progresso-meta" class="progresso-meta" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="100">
+              <span id="progresso-meta-preenchido" class="progresso-meta-preenchido"></span>
+              <span id="progresso-meta-yin" class="progresso-meta-yin" aria-hidden="true">☯</span>
+            </div>
+            <p id="progresso-meta-falta" class="progresso-meta-falta"></p>
+          </div>
+        </section>
+
+        <section class="poupanca-graficos" aria-label="Gráficos da poupança">
+          <article class="poupanca-cartao grafico-mensal-cartao">
+            <h2>Últimos 12 meses</h2>
+            <p class="poupanca-ajuda">Poupança mensal por pessoa.</p>
+            <div class="grafico-barras-scroll">
+              <svg id="grafico-barras-poupanca" class="grafico-barras" role="img" aria-label="Gráfico de barras empilhadas dos últimos 12 meses"></svg>
+            </div>
+            <div class="poupanca-legenda">
+              <span><i class="legenda-ele"></i><span id="legenda-ele">Ele</span></span>
+              <span><i class="legenda-ela"></i><span id="legenda-ela">Ela</span></span>
+            </div>
+          </article>
+          <article class="poupanca-cartao grafico-circular-cartao">
+            <h2>Parte de cada um</h2>
+            <p class="poupanca-ajuda">A nossa contribuição para o total.</p>
+            <svg id="grafico-circular-poupanca" class="grafico-circular" role="img" aria-label="Gráfico circular da contribuição de cada pessoa"></svg>
+            <div class="poupanca-legenda poupanca-legenda-circular">
+              <span><i class="legenda-ele"></i><span id="legenda-ele-circular">Ele</span></span>
+              <span><i class="legenda-ela"></i><span id="legenda-ela-circular">Ela</span></span>
+            </div>
+          </article>
+        </section>
+
+        <section class="poupanca-cartao tabela-poupanca-cartao" aria-labelledby="titulo-tabela-poupanca">
+          <h2 id="titulo-tabela-poupanca">Poupança por mês</h2>
+          <p class="poupanca-ajuda">Escolhe um mês para ver, editar ou apagar os registos.</p>
+          <div class="tabela-poupanca-scroll">
+            <table class="tabela-poupanca">
+              <thead>
+                <tr><th scope="col">Mês</th><th id="cabecalho-ele" scope="col">Ele</th><th id="cabecalho-ela" scope="col">Ela</th><th scope="col">Total</th><th scope="col">Acumulado</th></tr>
+              </thead>
+              <tbody id="linhas-poupanca"></tbody>
+            </table>
+          </div>
+          <p id="estado-vazio-poupanca" class="estado-vazio-poupanca" hidden>Ainda não há poupanças registadas. A primeira moedinha já é um começo bonito.</p>
+          <section id="detalhe-mes-poupanca" class="detalhe-mes-poupanca" aria-labelledby="titulo-detalhe-mes" hidden>
+            <h3 id="titulo-detalhe-mes"></h3>
+            <div id="lista-registos-mes" class="lista-registos-mes"></div>
+          </section>
+        </section>
+      </div>
+    </main>
+    <div id="app-footer"></div>
+  </body>
 </html>

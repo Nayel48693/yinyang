@@ -42,7 +42,11 @@
           <input id="cartinha-id" name="id" type="hidden">
           <div class="cartinha-destinatario">
             <label for="cartinha-para">Para:</label>
-            <input id="cartinha-para" name="destinatarioNome" type="text" readonly>
+            <input id="cartinha-para" name="destinatarioNome" type="text" maxlength="40" required autocomplete="off">
+            <label class="cartinha-apelido-guardar">
+              <input id="guardar-apelido" type="checkbox" checked>
+              <span>Guardar como o meu apelido para ele/ela</span>
+            </label>
           </div>
           <div class="cartinha-escrita-layout">
             <div class="carta-envelope-area">

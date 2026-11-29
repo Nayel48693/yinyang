@@ -1,0 +1,12 @@
+.nomes-apelidos-definicoes { max-width: 700px; margin: 2rem 0; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--cor-borda); border-radius: 1.2rem; background: var(--cor-superficie); }
+.nomes-apelidos-definicoes h2 { margin: 0; font-size: 1.7rem; }
+.nomes-apelidos-definicoes > p { color: var(--cor-texto-suave); }
+#form-nomes-apelidos { display: grid; gap: .55rem; }
+#form-nomes-apelidos label { margin-top: .35rem; font-weight: 700; }
+#form-nomes-apelidos input { width: 100%; min-height: 44px; padding: .65rem .75rem; border: 1px solid var(--cor-borda); border-radius: .75rem; background: var(--cor-input); color: var(--cor-texto); }
+#form-nomes-apelidos .botao-romantico { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .65rem .95rem; border: 1px solid var(--cor-realce); border-radius: 999px; background: var(--cor-realce); color: var(--cor-superficie); cursor: pointer; font-weight: 700; transition: transform .18s ease, box-shadow .18s ease; }
+#form-nomes-apelidos .botao-romantico:hover { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--cor-realce) 20%, transparent); }
+#form-nomes-apelidos .botao-romantico:disabled { cursor: wait; opacity: .7; }
+#form-nomes-apelidos button { justify-self: start; margin-top: .5rem; }
+#mensagem-nomes-apelidos { min-height: 1.4rem; margin: .25rem 0 0; }
+#mensagem-nomes-apelidos.mensagem-erro { color: var(--cor-erro); }
