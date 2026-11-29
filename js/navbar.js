@@ -95,6 +95,38 @@ export function montarNavbar(utilizador) {
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menu">
         <span></span><span></span><span></span>
       </button>
+      <div class="nav-tools">
+        <form class="nav-search" role="search" aria-label="Pesquisar no nosso espaço">
+          <label class="sr-only" for="site-search">Pesquisar recordações e presentes</label>
+          <input id="site-search" type="search" placeholder="Pesquisar..." autocomplete="off">
+          <button type="submit" aria-label="Pesquisar">⌕</button>
+        </form>
+        <a class="chat-link" href="./chat.html" aria-label="Abrir conversa">
+          <svg class="chat-icone" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v8.7a2.5 2.5 0 0 1-2.5 2.5h-7.3l-4.1 3.4a.7.7 0 0 1-1.15-.54v-2.86H5.5A2.5 2.5 0 0 1 3 14.2V5.5A2.5 2.5 0 0 1 5.5 3z"/>
+            <g stroke-width="1.15"><circle cx="12" cy="9.85" r="3.7"/><path d="M12 6.15a1.85 1.85 0 0 1 0 3.7a1.85 1.85 0 0 0 0 3.7"/></g>
+            <circle cx="12" cy="8" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="11.7" r=".6" fill="currentColor" stroke="none"/>
+          </svg>
+          <span id="navbar-presence-dot" class="presence-dot" aria-hidden="true" hidden></span>
+          <span id="navbar-presence-status" class="sr-only" role="status" aria-live="polite"></span>
+          <span class="unread-count" aria-live="polite" hidden>0</span>
+        </a>
+        <div class="theme-controls">
+          <button id="theme-controls-toggle" class="theme-controls-toggle" type="button" aria-label="Escolher tema" aria-expanded="false" aria-controls="theme-controls-popover" title="Tema e aparência">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.4 1.4 0 0 1 1-2.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/>
+              <circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="15.3" cy="7.5" r=".8"/>
+            </svg>
+          </button>
+          <div id="theme-controls-popover" class="theme-controls-popover" hidden>
+            <label class="theme-picker-label" for="theme-picker">Tema</label>
+            <select id="theme-picker" class="theme-picker" aria-label="Escolher tema">
+              ${OPCOES_TEMA.map(([valor, texto]) => `<option value="${valor}">${texto}</option>`).join("")}
+            </select>
+            <label class="auto-theme"><input id="auto-theme" type="checkbox"> Automático</label>
+          </div>
+        </div>
+      </div>
       <div class="navigation-wrap" id="site-navigation">
         <nav class="main-nav" aria-label="Navegação principal">
           ${PAGINAS.map(([etiqueta, destino]) => {
@@ -103,29 +135,8 @@ export function montarNavbar(utilizador) {
               : "";
             return `<a data-nav-destino="${destino}" href="./${destino}"${paginaActiva === destino ? ' aria-current="page"' : ""}>${etiqueta}${badge}</a>`;
           }).join("")}
-          <span class="nav-indicator" aria-hidden="true"></span>
         </nav>
-        <div class="nav-tools">
-          <form class="nav-search" role="search" aria-label="Pesquisar no nosso espaço">
-            <label class="sr-only" for="site-search">Pesquisar recordações e presentes</label>
-            <input id="site-search" type="search" placeholder="Pesquisar..." autocomplete="off">
-            <button type="submit" aria-label="Pesquisar">⌕</button>
-          </form>
-          <a class="chat-link" href="./chat.html" aria-label="Abrir conversa">
-            <svg class="chat-icone" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v8.7a2.5 2.5 0 0 1-2.5 2.5h-7.3l-4.1 3.4a.7.7 0 0 1-1.15-.54v-2.86H5.5A2.5 2.5 0 0 1 3 14.2V5.5A2.5 2.5 0 0 1 5.5 3z"/>
-              <g stroke-width="1.15"><circle cx="12" cy="9.85" r="3.7"/><path d="M12 6.15a1.85 1.85 0 0 1 0 3.7a1.85 1.85 0 0 0 0 3.7"/></g>
-              <circle cx="12" cy="8" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="11.7" r=".6" fill="currentColor" stroke="none"/>
-            </svg>
-            <span id="navbar-presence-dot" class="presence-dot" aria-hidden="true" hidden></span>
-            <span id="navbar-presence-status" class="sr-only" role="status" aria-live="polite"></span>
-            <span class="unread-count" aria-live="polite" hidden>0</span>
-          </a>
-          <label class="theme-picker-label" for="theme-picker">Tema</label>
-          <select id="theme-picker" class="theme-picker" aria-label="Escolher tema">
-            ${OPCOES_TEMA.map(([valor, texto]) => `<option value="${valor}">${texto}</option>`).join("")}
-          </select>
-          <label class="auto-theme"><input id="auto-theme" type="checkbox"> Automático</label>
+        <div class="nav-account">
           <span class="user-greeting">${escaparHtml(perfil.nome)}</span>
           <button class="logout-button" type="button">Sair</button>
         </div>
@@ -140,7 +151,6 @@ export function montarNavbar(utilizador) {
       navRoot.querySelector(".site-header .brand")?.before(botaoVoltar);
     }
   }
-  actualizarIndicadorNavegacao(navRoot);
   prepararCartoesFuturistas();
 
   if (footerRoot) {
@@ -167,20 +177,6 @@ export function montarNavbar(utilizador) {
     window.dispatchEvent(new CustomEvent("chat:startup-step", {
       detail: { step: "navbar", duration: performance.now() - inicioNavbar }
     }));
-  }
-
-  function actualizarIndicadorNavegacao(navRoot) {
-    const navegacao = navRoot.querySelector(".main-nav");
-    const indicador = navegacao?.querySelector(".nav-indicator");
-    const activo = navegacao?.querySelector("[aria-current='page']");
-    if (!indicador || !activo) return;
-    navegacao.classList.add("has-active");
-    const actualizar = () => {
-      indicador.style.width = `${activo.offsetWidth}px`;
-      indicador.style.transform = `translateX(${activo.offsetLeft}px)`;
-    };
-    actualizar();
-    window.addEventListener("resize", actualizar, { passive: true });
   }
 
   function prepararCartoesFuturistas() {
@@ -349,6 +345,27 @@ function configurarContadorNaoLidas(navRoot, utilizador) {
 function configurarTemas(navRoot) {
   const select = navRoot.querySelector("#theme-picker");
   const automatico = navRoot.querySelector("#auto-theme");
+  const botao = navRoot.querySelector("#theme-controls-toggle");
+  const popover = navRoot.querySelector("#theme-controls-popover");
+  const controlos = navRoot.querySelector(".theme-controls");
+  const fecharPopover = (devolverFoco) => {
+    popover.hidden = true;
+    botao.setAttribute("aria-expanded", "false");
+    if (devolverFoco) botao.focus();
+  };
+
+  botao.addEventListener("click", () => {
+    const aberto = botao.getAttribute("aria-expanded") !== "true";
+    popover.hidden = !aberto;
+    botao.setAttribute("aria-expanded", String(aberto));
+  });
+  document.addEventListener("click", (evento) => {
+    if (!controlos.contains(evento.target)) fecharPopover(false);
+  });
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && !popover.hidden) fecharPopover(true);
+  });
+
   const sincronizarControlos = () => {
     const preferencia = obterPreferenciaTema();
     select.value = preferencia.tema;
