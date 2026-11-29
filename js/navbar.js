@@ -82,7 +82,7 @@ export async function montarNavbar(utilizador) {
         </nav>
         <div class="nav-tools">
           <form class="nav-search" role="search" aria-label="Pesquisar no nosso espaço">
-            <label class="sr-only" for="site-search">Pesquisar recordações, fotos e cartinhas</label>
+            <label class="sr-only" for="site-search">Pesquisar recordações e presentes</label>
             <input id="site-search" type="search" placeholder="Pesquisar..." autocomplete="off">
             <button type="submit" aria-label="Pesquisar">⌕</button>
           </form>

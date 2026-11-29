@@ -14,6 +14,7 @@ import { guardarRecordacao as guardarRecordacaoFirestore } from "./recordacoes-e
 import { mostrarToast } from "./toast.js";
 
 const coleccaoRecordacoes = collection(db, "recordacoes");
+const coleccaoPresentes = collection(db, "presentes");
 const listaRecordacoes = document.querySelector("#lista-recordacoes");
 const formulario = document.querySelector("#form-recordacao");
 const botaoIniciais = document.querySelector("#criar-iniciais");
@@ -41,6 +42,7 @@ const recordacoesIniciais = [
 ];
 let utilizadorActual = null;
 let recordacoesActuales = [];
+let presentesParaPesquisa = [];
 let estadoSessao = "a-iniciar";
 
 function normalizarTexto(texto) {
@@ -243,15 +245,37 @@ function renderizarRecordacoes() {
   const filtradas = recordacoesActuales.filter((recordacao) =>
     normalizarTexto(`${recordacao.titulo} ${recordacao.descricao}`).includes(consulta)
   );
+  const presentesFiltrados = consulta
+    ? presentesParaPesquisa.filter((presente) =>
+      normalizarTexto(`${presente.titulo || ""} ${presente.descricao || ""}`).includes(consulta))
+    : [];
   listaRecordacoes.replaceChildren();
 
-  if (filtradas.length === 0) {
-    listaRecordacoes.append(criarElemento("p", "estado-vazio-recordacoes",
-      recordacoesActuales.length ? "Não encontrámos recordações com essa pesquisa, meu amor." : "Ainda não guardámos momentos. Este cantinho está à espera da nossa primeira memória."));
+  if (filtradas.length === 0 && presentesFiltrados.length === 0) {
+    const textoVazio = consulta
+      ? "Não encontrámos recordações ou presentes com essa pesquisa, meu amor."
+      : "Ainda não guardámos momentos. Este cantinho está à espera da nossa primeira memória.";
+    listaRecordacoes.append(criarElemento("p", "estado-vazio-recordacoes", textoVazio));
     return;
   }
 
   for (const recordacao of filtradas) listaRecordacoes.append(criarCartao(recordacao));
+  for (const presente of presentesFiltrados) {
+    const artigo = criarElemento("article", "cartao-recordacao cartao-presente-pesquisa");
+    const cabecalho = criarElemento("div", "cartao-recordacao-cabecalho");
+    cabecalho.append(criarElemento("span", "yin-bullet", "☯"));
+    cabecalho.append(criarElemento("h3", "cartao-recordacao-titulo", presente.titulo || "Um presente nosso"));
+    artigo.append(cabecalho, criarElemento("p", "cartao-recordacao-descricao", "Presente"));
+    if (presente.descricao) artigo.append(criarElemento("p", "cartao-recordacao-descricao", presente.descricao));
+    const abrir = document.createElement("a");
+    abrir.className = "botao-romantico botao-principal";
+    abrir.href = `./presentes.html?presente=${encodeURIComponent(presente.id)}`;
+    abrir.textContent = "Ver presente ☯";
+    const acoes = criarElemento("div", "cartao-recordacao-acoes");
+    acoes.append(abrir);
+    artigo.append(acoes);
+    listaRecordacoes.append(artigo);
+  }
 }
 
 async function criarRecordacoesIniciais() {
@@ -406,6 +430,18 @@ async function iniciarPagina() {
         "O Firestore não conseguiu iniciar a leitura."
       );
     }
+
+    onSnapshot(coleccaoPresentes, (snapshot) => {
+      presentesParaPesquisa = snapshot.docs
+        .map((documento) => ({ id: documento.id, ...documento.data() }));
+      renderizarRecordacoes();
+    }, (erro) => {
+      mostrarErroTecnico(
+        "Não foi possível carregar os presentes para a pesquisa.",
+        erro,
+        "A pesquisa também não conseguiu carregar os presentes."
+      );
+    });
 
     window.setInterval(() => {
       for (const artigo of listaRecordacoes.querySelectorAll("[data-recordacao-id]")) {

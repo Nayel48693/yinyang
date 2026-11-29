@@ -2,7 +2,7 @@
 <html lang="pt-PT">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f5f0e5">
     <title>Conversa — Yin Yang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,153 +14,206 @@
     <link rel="stylesheet" href="./css/chat.css">
     <script type="module" src="./js/chat.js"></script>
   </head>
-  <body>
+  <body class="chat-route">
     <div id="app-navbar"></div>
     <main class="page-content chat-page">
-      <header class="chat-header">
-        <div class="chat-header-title">
-          <p class="eyebrow">Sempre por perto</p>
-          <h1>A nossa conversa</h1>
-          <p>Mesmo quando não sabemos bem o que dizer, estamos aqui.</p>
-        </div>
-        <div class="chat-header-presence">
-          <p id="presenca-parceiro" class="chat-presence-line" role="status" aria-live="polite">A confirmar presença…</p>
-          <p id="outro-a-escrever" class="typing-indicator" hidden>
-            <span>Está a escrever</span><i></i><i></i><i></i>
-          </p>
-          <div class="estados-do-dia" aria-label="Estados do dia">
-            <p id="estado-proprio" class="estado-do-dia">O teu estado: ainda não escolhido</p>
-            <p id="estado-outro" class="estado-do-dia">Estado do teu amor: ainda não escolhido</p>
+      <section class="chat-shell" aria-label="Conversa do casal">
+        <div id="chat-fundo" class="chat-wallpaper" aria-hidden="true"></div>
+
+        <header class="chat-topbar">
+          <div class="chat-identidade">
+            <div class="chat-avatar" aria-hidden="true">
+              <span>☯</span>
+              <i id="avatar-presenca" class="avatar-presence"></i>
+            </div>
+            <div class="chat-titulo-utilizador">
+              <div class="chat-name-row">
+                <h1 id="nome-parceiro">O meu amor</h1>
+                <p id="estado-emoji-parceiro" class="chat-estado-parceiro" hidden></p>
+              </div>
+              <p id="estado-parceiro" class="chat-presence-line" role="status" aria-live="polite">A confirmar presença…</p>
+            </div>
           </div>
-          <form id="estado-dia-form" class="estado-dia-form">
-            <label for="estado-dia-emoji">Escolhe o teu estado do dia</label>
-            <div class="estado-dia-acoes">
-              <select id="estado-dia-emoji" class="campo-chat">
-                <option value="">Escolher emoji…</option>
-                <option value="😊">😊 Feliz</option>
-                <option value="😢">😢 Triste</option>
-                <option value="😠">😠 Zangado/a</option>
-                <option value="🥺">🥺 Com saudades</option>
-                <option value="🥰">🥰 Apaixonado/a</option>
-                <option value="😴">😴 Cansado/a</option>
-                <option value="🙏">🙏 Desculpa</option>
-                <option value="🫂">🫂 Preciso de colo</option>
-              </select>
-              <button class="botao-romantico botao-secundario" type="submit">Guardar estado</button>
+
+          <div class="chat-top-actions">
+            <div class="chat-action-anchor">
+              <button id="botao-estado-dia" class="chat-icon-button" type="button" aria-label="Alterar o meu estado do dia" aria-expanded="false" aria-controls="popover-estado-dia">
+                <span id="estado-dia-actual" aria-hidden="true">＋</span>
+              </button>
+              <div id="popover-estado-dia" class="chat-popover estado-popover" hidden>
+                <p class="popover-title">O meu estado de hoje</p>
+                <div class="estado-opcoes">
+                  <button type="button" data-estado-emoji="😊" aria-label="Feliz">😊</button>
+                  <button type="button" data-estado-emoji="😢" aria-label="Triste">😢</button>
+                  <button type="button" data-estado-emoji="😠" aria-label="Zangado">😠</button>
+                  <button type="button" data-estado-emoji="🥺" aria-label="Com saudades">🥺</button>
+                  <button type="button" data-estado-emoji="🥰" aria-label="Apaixonado">🥰</button>
+                  <button type="button" data-estado-emoji="😴" aria-label="Cansado">😴</button>
+                  <button type="button" data-estado-emoji="🙏" aria-label="Desculpa">🙏</button>
+                  <button type="button" data-estado-emoji="🫂" aria-label="Preciso de colo">🫂</button>
+                  <button type="button" data-estado-emoji="" aria-label="Limpar estado">×</button>
+                </div>
+                <p id="estado-dia-mensagem" class="popover-message" role="status"></p>
+              </div>
+            </div>
+            <div class="chat-action-anchor">
+              <button id="botao-menu-chat" class="chat-icon-button" type="button" aria-label="Mais opções" aria-expanded="false" aria-controls="menu-chat">⋮</button>
+              <div id="menu-chat" class="chat-popover menu-chat" hidden>
+                <button id="abrir-fundos" class="chat-menu-item" type="button">Fundo da conversa</button>
+              </div>
+            </div>
+            <div class="chat-action-anchor chat-fundo-anchor">
+              <section id="painel-fundos" class="chat-popover painel-fundos" aria-labelledby="titulo-fundos" hidden>
+                <div class="painel-fundos-cabecalho">
+                  <h2 id="titulo-fundos">Fundo da conversa</h2>
+                  <button id="fechar-fundos" class="chat-icon-button chat-icon-small" type="button" aria-label="Fechar fundos">×</button>
+                </div>
+                <p class="fundo-grupo-titulo">Cores suaves</p>
+                <div class="fundo-opcoes">
+                  <button type="button" class="fundo-amostra" data-fundo-tipo="cor" data-fundo-valor="#f6e8ed" aria-label="Rosa suave"></button>
+                  <button type="button" class="fundo-amostra" data-fundo-tipo="cor" data-fundo-valor="#e6efe4" aria-label="Verde suave"></button>
+                  <button type="button" class="fundo-amostra" data-fundo-tipo="cor" data-fundo-valor="#e5edf1" aria-label="Azul suave"></button>
+                  <button type="button" class="fundo-amostra" data-fundo-tipo="cor" data-fundo-valor="#f7efd9" aria-label="Dourado suave"></button>
+                  <button type="button" class="fundo-amostra" data-fundo-tipo="cor" data-fundo-valor="tema" aria-label="Cor do tema"></button>
+                </div>
+                <p class="fundo-grupo-titulo">Degradês</p>
+                <div class="fundo-opcoes">
+                  <button type="button" class="fundo-amostra degrade-rosa" data-fundo-tipo="degrade" data-fundo-valor="rosa" aria-label="Degradê rosa"></button>
+                  <button type="button" class="fundo-amostra degrade-campo" data-fundo-tipo="degrade" data-fundo-valor="campo" aria-label="Degradê campo"></button>
+                  <button type="button" class="fundo-amostra degrade-noite" data-fundo-tipo="degrade" data-fundo-valor="noite" aria-label="Degradê noite"></button>
+                </div>
+                <p class="fundo-grupo-titulo">Padrões</p>
+                <div class="fundo-padroes">
+                  <button type="button" data-fundo-tipo="padrao" data-fundo-valor="campo">Campo e flores</button>
+                  <button type="button" data-fundo-tipo="padrao" data-fundo-valor="yin-yang">Yin yang</button>
+                  <button type="button" data-fundo-tipo="padrao" data-fundo-valor="estrelas">Estrelas</button>
+                  <button type="button" data-fundo-tipo="padrao" data-fundo-valor="neve">Neve</button>
+                  <button type="button" data-fundo-tipo="padrao" data-fundo-valor="chuva">Chuva</button>
+                  <button type="button" data-fundo-tipo="padrao" data-fundo-valor="tema">Padrão do tema</button>
+                </div>
+                <label class="fundo-upload">
+                  <span>Escolher da galeria/ficheiro</span>
+                  <input id="fundo-ficheiro" type="file" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <label class="fundo-contraste" for="fundo-esbater">
+                  <span>Esbater/escurecer fundo</span>
+                  <input id="fundo-esbater" type="range" min="0" max="85" step="5" value="35">
+                </label>
+                <p id="fundo-mensagem" class="popover-message" role="status"></p>
+              </section>
+            </div>
+          </div>
+        </header>
+
+        <div class="chat-tabs" role="tablist" aria-label="Tipo de conversa">
+          <button id="tab-conversa" class="chat-tab" type="button" role="tab" aria-controls="painel-conversa" aria-selected="true" tabindex="0">
+            <span>Conversa</span><span id="badge-conversa" class="chat-tab-badge" aria-label="0 mensagens por ler" hidden>0</span>
+          </button>
+          <button id="tab-emojis" class="chat-tab" type="button" role="tab" aria-controls="painel-emojis" aria-selected="false" tabindex="-1">
+            <span>Só emojis</span><span id="badge-emojis" class="chat-tab-badge" aria-label="0 mensagens por ler" hidden>0</span>
+          </button>
+        </div>
+
+        <p id="chat-mensagem-global" class="chat-mensagem-global" role="status" aria-live="polite"></p>
+
+        <section id="painel-conversa" class="chat-panel" role="tabpanel" aria-labelledby="tab-conversa" tabindex="0">
+          <p id="erro-normal" class="chat-erro" role="alert" hidden></p>
+          <div id="carregar-normal" class="chat-loading" role="status">
+            <span class="yin-spinner" aria-hidden="true">☯</span><span>A abrir a conversa…</span>
+          </div>
+          <p id="carregar-antigas-normal" class="chat-antigas-loading" role="status" hidden>A carregar mensagens antigas…</p>
+          <p id="vazio-normal" class="chat-vazio" hidden>Ainda não há mensagens. Diz olá 💛</p>
+          <ol id="mensagens-normal" class="chat-mensagens" aria-label="Mensagens da conversa" aria-live="polite" aria-relevant="additions text"></ol>
+          <button id="descer-normal" class="chat-descer" type="button" aria-label="Descer para as mensagens mais recentes" hidden>
+            <span aria-hidden="true">↓</span><span id="novas-normal" class="chat-novas-badge" hidden>0</span>
+          </button>
+
+          <div id="resposta-edicao" class="chat-mode-banner" hidden>
+            <span id="resposta-edicao-texto"></span>
+            <button id="cancelar-resposta-edicao" class="chat-icon-button chat-icon-small" type="button" aria-label="Cancelar resposta ou edição">×</button>
+          </div>
+          <form id="form-conversa" class="chat-composer">
+            <div class="chat-compose-row">
+              <div class="chat-action-anchor compose-emoji-anchor">
+                <button id="abrir-emojis-conversa" class="chat-icon-button" type="button" aria-label="Abrir emojis" aria-expanded="false" aria-controls="paleta-emojis-conversa">☺</button>
+                <div id="paleta-emojis-conversa" class="chat-popover chat-emoji-popover" hidden></div>
+              </div>
+              <label class="sr-only" for="texto-conversa">Escreve uma mensagem</label>
+              <textarea id="texto-conversa" class="campo-chat chat-textarea" name="texto" rows="1" maxlength="1000" placeholder="Escreve uma mensagem…" autocomplete="off"></textarea>
+              <button id="enviar-conversa" class="chat-send-button" type="submit" aria-label="Enviar mensagem">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 11.2 21 3l-5.8 18-3.1-7.1L3 11.2Z" fill="currentColor"/>
+                  <path d="m12.1 13.9 4.1-4.1" stroke="var(--cor-superficie)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="chat-compose-meta">
+              <span id="contador-caracteres" class="contador-caracteres">0/1000</span>
+              <span id="estado-envio-normal" class="estado-envio" role="status" aria-live="polite"></span>
             </div>
           </form>
-        </div>
-      </header>
+        </section>
 
-      <p id="chat-mensagem-global" class="chat-mensagem-global" role="status" aria-live="polite"></p>
-
-      <div class="chat-tabs" role="tablist" aria-label="Tipo de conversa">
-        <button id="tab-conversa" class="chat-tab" type="button" role="tab" aria-controls="painel-conversa" aria-selected="true" tabindex="0">
-          <span>Conversa</span><span id="badge-conversa" class="chat-tab-badge" aria-label="0 mensagens por ler" hidden>0</span>
-        </button>
-        <button id="tab-emojis" class="chat-tab" type="button" role="tab" aria-controls="painel-emojis" aria-selected="false" tabindex="-1">
-          <span>Só emojis</span><span id="badge-emojis" class="chat-tab-badge" aria-label="0 mensagens por ler" hidden>0</span>
-        </button>
-      </div>
-
-      <section id="painel-conversa" class="chat-panel" role="tabpanel" aria-labelledby="tab-conversa" tabindex="0">
-        <div class="chat-panel-heading">
-          <div><p class="eyebrow">Palavras nossas</p><h2>Conversa</h2></div>
-          <button id="ver-mais-normal" class="botao-romantico botao-secundario" type="button" hidden>Ver mais antigas</button>
-        </div>
-        <p id="erro-normal" class="chat-erro" role="alert" hidden></p>
-        <div id="carregar-normal" class="chat-loading" role="status">
-          <span class="yin-spinner" aria-hidden="true">☯</span><span>A abrir a conversa…</span>
-        </div>
-        <p id="vazio-normal" class="chat-vazio" hidden>Ainda não falámos hoje 💛</p>
-        <ol id="mensagens-normal" class="chat-mensagens" aria-label="Mensagens da conversa" aria-live="polite" aria-relevant="additions text"></ol>
-        <form id="form-conversa" class="chat-composer">
-          <label class="sr-only" for="texto-conversa">Escreve uma mensagem</label>
-          <textarea id="texto-conversa" class="campo-chat chat-textarea" name="texto" rows="1" maxlength="1000" placeholder="Escreve uma mensagem…" autocomplete="off"></textarea>
-          <div class="chat-composer-footer">
-            <span id="contador-caracteres" class="contador-caracteres">0/1000</span>
-            <button id="enviar-conversa" class="botao-romantico botao-principal chat-enviar" type="submit">
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v8.7a2.5 2.5 0 0 1-2.5 2.5h-7.3l-4.1 3.4a.7.7 0 0 1-1.15-.54v-2.86H5.5A2.5 2.5 0 0 1 3 14.2V5.5A2.5 2.5 0 0 1 5.5 3z"/>
-              </svg>
-              <span aria-hidden="true">☯</span><span class="chat-enviar-texto">Enviar</span>
-            </button>
+        <section id="painel-emojis" class="chat-panel chat-panel-emojis" role="tabpanel" aria-labelledby="tab-emojis" tabindex="0" hidden>
+          <p id="erro-emojis" class="chat-erro" role="alert" hidden></p>
+          <div id="carregar-emojis" class="chat-loading" role="status">
+            <span class="yin-spinner" aria-hidden="true">☯</span><span>A abrir as mensagens de emojis…</span>
           </div>
-        </form>
-      </section>
-
-      <section id="painel-emojis" class="chat-panel" role="tabpanel" aria-labelledby="tab-emojis" tabindex="0" hidden>
-        <div class="chat-panel-heading">
-          <div><p class="eyebrow">Às vezes, um emoji chega</p><h2>Só emojis</h2></div>
-          <button id="ver-mais-emojis" class="botao-romantico botao-secundario" type="button" hidden>Ver mais antigas</button>
-        </div>
-        <p id="erro-emojis" class="chat-erro" role="alert" hidden></p>
-        <div id="carregar-emojis" class="chat-loading" role="status">
-          <span class="yin-spinner" aria-hidden="true">☯</span><span>A abrir as mensagens de emojis…</span>
-        </div>
-        <p id="vazio-emojis" class="chat-vazio" hidden>Ainda não falámos hoje 💛</p>
-        <ol id="mensagens-emojis" class="chat-mensagens chat-mensagens-emojis" aria-label="Mensagens só com emojis" aria-live="polite" aria-relevant="additions text"></ol>
-        <form id="form-emojis" class="chat-composer chat-composer-emojis">
-          <label class="sr-only" for="entrada-emojis">Escolhe até 12 emojis</label>
-          <input id="entrada-emojis" class="campo-chat" name="emojis" type="text" maxlength="64" placeholder="Só emojis, até 12…" autocomplete="off">
-          <div class="chat-composer-footer">
-            <p id="validacao-emojis" class="chat-validation" role="status" aria-live="polite"></p>
-            <button id="enviar-emojis" class="botao-romantico botao-principal chat-enviar" type="submit">
-              <span aria-hidden="true">☯</span><span class="chat-enviar-texto">Enviar</span>
-            </button>
-          </div>
-        </form>
-        <div class="seletor-emojis" aria-label="Escolher emojis">
-          <div class="emoji-combinacoes">
-            <h3>Combinações prontas</h3>
-            <div class="emoji-botoes">
-              <button type="button" data-emoji="🥺👉👈" aria-label="Com vergonha">🥺👉👈</button>
-              <button type="button" data-emoji="😔🤝" aria-label="Fazer as pazes">😔🤝</button>
-              <button type="button" data-emoji="🫂💛" aria-label="Abraço carinhoso">🫂💛</button>
-              <button type="button" data-emoji="🥰😘" aria-label="Beijinhos">🥰😘</button>
+          <p id="carregar-antigas-emojis" class="chat-antigas-loading" role="status" hidden>A carregar mensagens antigas…</p>
+          <p id="vazio-emojis" class="chat-vazio" hidden>Ainda não há emojis. Envia um abraço 💛</p>
+          <ol id="mensagens-emojis" class="chat-mensagens chat-mensagens-emojis" aria-label="Mensagens só com emojis" aria-live="polite" aria-relevant="additions text"></ol>
+          <button id="descer-emojis" class="chat-descer" type="button" aria-label="Descer para as mensagens mais recentes" hidden>
+            <span aria-hidden="true">↓</span><span id="novas-emojis" class="chat-novas-badge" hidden>0</span>
+          </button>
+          <form id="form-emojis" class="chat-composer chat-composer-emojis">
+            <label class="sr-only" for="entrada-emojis">Escolhe até 12 emojis</label>
+            <input id="entrada-emojis" class="campo-chat emoji-input" name="emojis" type="text" maxlength="64" placeholder="Escolhe até 12 emojis…" autocomplete="off">
+            <div class="emoji-compose-footer">
+              <p id="validacao-emojis" class="chat-validation" role="status" aria-live="polite"></p>
+              <span id="estado-envio-emojis" class="estado-envio" role="status" aria-live="polite"></span>
+              <button id="enviar-emojis" class="chat-send-button" type="submit" aria-label="Enviar emojis">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 11.2 21 3l-5.8 18-3.1-7.1L3 11.2Z" fill="currentColor"/>
+                  <path d="m12.1 13.9 4.1-4.1" stroke="var(--cor-superficie)" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
             </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Feliz</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="😊" aria-label="Feliz">😊</button><button type="button" data-emoji="🥳" aria-label="A festejar">🥳</button><button type="button" data-emoji="😄" aria-label="Muito feliz">😄</button><button type="button" data-emoji="✨" aria-label="Brilho">✨</button>
+            <div class="seletor-emojis" aria-label="Paleta de emojis por emoção">
+              <div class="emoji-combinacoes">
+                <h3>Combinações</h3><div class="emoji-botoes">
+                  <button type="button" data-emoji="🥺👉👈" aria-label="Com vergonha">🥺👉👈</button>
+                  <button type="button" data-emoji="😔🤝" aria-label="Fazer as pazes">😔🤝</button>
+                  <button type="button" data-emoji="🫂💛" aria-label="Abraço carinhoso">🫂💛</button>
+                  <button type="button" data-emoji="🥰😘" aria-label="Beijinhos">🥰😘</button>
+                </div>
+              </div>
+              <div class="emoji-grupo"><h3>Feliz</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="😊">😊</button><button type="button" data-emoji="🥳">🥳</button><button type="button" data-emoji="😄">😄</button><button type="button" data-emoji="✨">✨</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Triste</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="😢">😢</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="😔">😔</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Zangado</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="😠">😠</button><button type="button" data-emoji="😤">😤</button><button type="button" data-emoji="💢">💢</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Saudades</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="🥺">🥺</button><button type="button" data-emoji="🥹">🥹</button><button type="button" data-emoji="💌">💌</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Amor</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="💛">💛</button><button type="button" data-emoji="🥰">🥰</button><button type="button" data-emoji="😘">😘</button><button type="button" data-emoji="🫶">🫶</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Cansado</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="😴">😴</button><button type="button" data-emoji="🥱">🥱</button><button type="button" data-emoji="🛌">🛌</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Desculpa</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="🥺">🥺</button><button type="button" data-emoji="🫂">🫂</button>
+              </div></div>
+              <div class="emoji-grupo"><h3>Preciso de colo</h3><div class="emoji-botoes">
+                <button type="button" data-emoji="🫂">🫂</button><button type="button" data-emoji="🥺">🥺</button><button type="button" data-emoji="🤍">🤍</button>
+              </div></div>
             </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Triste</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="😢" aria-label="Triste">😢</button><button type="button" data-emoji="😭" aria-label="A chorar">😭</button><button type="button" data-emoji="😔" aria-label="Em baixo">😔</button>
-            </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Zangado</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="😠" aria-label="Zangado">😠</button><button type="button" data-emoji="😤" aria-label="Frustrado">😤</button><button type="button" data-emoji="💢" aria-label="Irritado">💢</button>
-            </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Saudades</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="🥺" aria-label="Com saudades">🥺</button><button type="button" data-emoji="🥹" aria-label="Comovido">🥹</button><button type="button" data-emoji="💌" aria-label="Carta de amor">💌</button>
-            </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Amor</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="💛" aria-label="Coração amarelo">💛</button><button type="button" data-emoji="🥰" aria-label="Apaixonado">🥰</button><button type="button" data-emoji="😘" aria-label="Beijo">😘</button><button type="button" data-emoji="🫶" aria-label="Coração com as mãos">🫶</button>
-            </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Cansado</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="😴" aria-label="Cansado">😴</button><button type="button" data-emoji="🥱" aria-label="Com sono">🥱</button><button type="button" data-emoji="🛌" aria-label="A descansar">🛌</button>
-            </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Desculpa</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="🙏" aria-label="Desculpa">🙏</button><button type="button" data-emoji="🥺" aria-label="Perdão">🥺</button><button type="button" data-emoji="🫂" aria-label="Abraço">🫂</button>
-            </div>
-          </div>
-          <div class="emoji-grupo">
-            <h3>Preciso de colo</h3><div class="emoji-botoes">
-              <button type="button" data-emoji="🫂" aria-label="Preciso de um abraço">🫂</button><button type="button" data-emoji="🥺" aria-label="Preciso de carinho">🥺</button><button type="button" data-emoji="🤍" aria-label="Coração branco">🤍</button>
-            </div>
-          </div>
-        </div>
+          </form>
+        </section>
       </section>
     </main>
     <div id="app-footer"></div>

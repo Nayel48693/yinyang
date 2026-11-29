@@ -1,12 +1,124 @@
 <!doctype html>
 <html lang="pt-PT">
   <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f0e5"><title>Presentes — Yin Yang</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f0e5">
+    <title>Presentes — Yin Yang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/temas.css">
+    <link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/presentes.css">
     <script type="module" src="./js/presentes.js"></script>
   </head>
-  <body><div id="app-navbar"></div><main class="page-content"><p class="eyebrow">Pequenos gestos</p><h1>Presentes</h1><p class="phase-note">O registo de presentes chega na Fase 5.</p></main><div id="app-footer"></div></body>
+  <body>
+    <div id="app-navbar"></div>
+    <main class="page-content presentes-pagina">
+      <header class="presentes-intro">
+        <p class="eyebrow">Pequenos gestos, grandes memórias</p>
+        <h1>Os nossos presentes</h1>
+        <p>Um lugar para guardar o carinho por trás de cada surpresa. O presente é só o começo da história.</p>
+      </header>
+
+      <div class="presentes-barra-fixa">
+        <button id="abrir-formulario-presente" class="presente-botao presente-botao-principal" type="button" aria-expanded="false" aria-controls="formulario-presente">
+          <span aria-hidden="true">☯</span> Registar um presente
+        </button>
+      </div>
+
+      <p id="presentes-mensagem" class="presentes-mensagem" role="status" aria-live="polite"></p>
+
+      <section class="presentes-resumos" aria-label="Resumo dos presentes">
+        <article class="presente-resumo">
+          <span>Presentes que recebi</span>
+          <strong id="resumo-recebidos" data-valor="0">0</strong>
+          <span class="presente-resumo-yin" aria-hidden="true">☯</span>
+        </article>
+        <article class="presente-resumo">
+          <span id="rotulo-recebidos-outro">Presentes que o meu amor recebeu</span>
+          <strong id="resumo-recebidos-outro" data-valor="0">0</strong>
+          <span class="presente-resumo-yin" aria-hidden="true">☯</span>
+        </article>
+        <article class="presente-resumo presente-resumo-total">
+          <span>Total a dois</span>
+          <strong id="resumo-total" data-valor="0">0</strong>
+          <span class="presente-resumo-yin" aria-hidden="true">☯</span>
+        </article>
+      </section>
+
+      <form id="formulario-presente" class="presente-formulario" hidden>
+        <div class="presente-formulario-cabecalho">
+          <span class="yin-spinner" aria-hidden="true">☯</span>
+          <div>
+            <p class="eyebrow">Uma surpresa para recordar</p>
+            <h2 id="titulo-formulario-presente">Registar um presente</h2>
+          </div>
+        </div>
+        <input id="presente-id" type="hidden">
+        <div class="presente-campos">
+          <label for="presente-titulo">Título</label>
+          <input id="presente-titulo" class="presente-campo" type="text" maxlength="120" required placeholder="Ex.: O colar que me ofereceste">
+
+          <label for="presente-descricao">Descrição (opcional)</label>
+          <textarea id="presente-descricao" class="presente-campo" rows="3" maxlength="1500" placeholder="A história ou o detalhe especial deste presente"></textarea>
+
+          <label for="presente-data">Data</label>
+          <input id="presente-data" class="presente-campo" type="date" required>
+
+          <label for="presente-de-uid">Quem deu?</label>
+          <select id="presente-de-uid" class="presente-campo" required></select>
+
+          <div class="presente-fotos-cabecalho">
+            <div>
+              <span class="presente-label">Fotografias (opcional)</span>
+              <p>Até 6 imagens JPEG, PNG ou WebP.</p>
+            </div>
+            <label class="presente-botao presente-botao-secundario presente-escolher-fotos" for="presente-ficheiros">Escolher fotografias</label>
+            <input id="presente-ficheiros" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          </div>
+          <div id="presente-fotos-formulario" class="presente-fotos-formulario" aria-live="polite"></div>
+        </div>
+        <div class="presente-acoes-formulario">
+          <button id="guardar-presente" class="presente-botao presente-botao-principal" type="submit">Guardar presente</button>
+          <button id="cancelar-presente" class="presente-botao presente-botao-secundario" type="button">Cancelar</button>
+        </div>
+        <p id="presente-mensagem-formulario" class="presente-mensagem-formulario" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="presentes-ferramentas" aria-label="Filtrar presentes">
+        <div class="presentes-filtros" role="group" aria-label="Filtrar por quem deu ou recebeu">
+          <button class="presente-filtro is-active" type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button class="presente-filtro" type="button" data-filtro="dados" aria-pressed="false">Que dei</button>
+          <button class="presente-filtro" type="button" data-filtro="recebidos" aria-pressed="false">Que recebi</button>
+        </div>
+        <label class="presentes-ordenacao">
+          <span>Ordenar por</span>
+          <select id="ordenacao-presentes" class="presente-campo">
+            <option value="recentes">Mais recentes primeiro</option>
+            <option value="antigos">Mais antigos primeiro</option>
+          </select>
+        </label>
+      </section>
+
+      <div id="presentes-loading" class="presentes-loading" role="status">
+        <span class="yin-spinner is-spinning" aria-hidden="true">☯</span>
+        <span>A carregar os nossos presentes…</span>
+      </div>
+      <section id="presentes-lista" class="presentes-lista" aria-label="Lista de presentes" aria-live="polite"></section>
+    </main>
+    <div id="app-footer"></div>
+
+    <dialog id="presente-lightbox" class="gallery-lightbox presente-lightbox" aria-label="Fotografia do presente ampliada">
+      <div class="presente-lightbox-barra">
+        <button id="presente-anterior-foto" class="presente-lightbox-navegar" type="button" aria-label="Fotografia anterior">‹</button>
+        <button id="fechar-presente-lightbox" class="gallery-lightbox-close" type="button" aria-label="Fechar fotografia">Fechar</button>
+        <button id="presente-proxima-foto" class="presente-lightbox-navegar" type="button" aria-label="Fotografia seguinte">›</button>
+      </div>
+      <img id="presente-lightbox-imagem" alt="">
+      <p id="presente-lightbox-contador" class="presente-lightbox-contador"></p>
+    </dialog>
+  </body>
 </html>
