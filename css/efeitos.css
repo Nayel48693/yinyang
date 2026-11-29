@@ -1,0 +1,585 @@
+.efeitos-camada {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.efeitos-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.efeitos-desactivados .efeitos-canvas {
+  display: none;
+}
+
+.page-content,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.page-content > * {
+  animation: entrada-romantica .48s both;
+}
+
+.page-content > *:nth-child(2) { animation-delay: 45ms; }
+.page-content > *:nth-child(3) { animation-delay: 90ms; }
+.page-content > *:nth-child(4) { animation-delay: 135ms; }
+.page-content > *:nth-child(5) { animation-delay: 180ms; }
+.page-content > *:nth-child(6) { animation-delay: 225ms; }
+
+.quick-cards > *,
+.home-highlights > *,
+.gallery-grid > *,
+.grelha-recordacoes > *,
+.grelha-envelopes > *,
+.lista-enviadas > *,
+.recordacoes-lista > *,
+.cartinhas-lista > * {
+  animation: entrada-romantica .45s both;
+}
+
+.quick-cards > *:nth-child(2n),
+.home-highlights > *:nth-child(2n),
+.gallery-grid > *:nth-child(2n),
+.grelha-recordacoes > *:nth-child(2n),
+.grelha-envelopes > *:nth-child(2n),
+.lista-enviadas > *:nth-child(2n),
+.recordacoes-lista > *:nth-child(2n),
+.cartinhas-lista > *:nth-child(2n) {
+  animation-delay: 75ms;
+}
+
+.quick-card,
+.highlight-card,
+.contador-card,
+.gallery-card,
+.cartao-recordacao,
+.cartinha-envelope {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.quick-card:hover,
+.highlight-card:hover,
+.gallery-card:hover,
+.cartao-recordacao:hover,
+.cartinha-envelope:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--cor-realce) 12%, transparent);
+}
+
+.botao-romantico,
+.button,
+.logout-button,
+.gallery-file-label {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.botao-romantico::after,
+.button::after,
+.logout-button::after,
+.gallery-file-label::after {
+  position: absolute;
+  z-index: -1;
+  top: -30%;
+  bottom: -30%;
+  left: -60%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cor-superficie) 45%, transparent), transparent);
+  content: "";
+  transform: skewX(-20deg);
+  transition: left .5s ease;
+}
+
+.botao-romantico:hover,
+.button:hover,
+.logout-button:hover,
+.gallery-file-label:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--cor-realce) 20%, transparent);
+}
+
+.botao-romantico:active,
+.button:active,
+.logout-button:active,
+.gallery-file-label:active {
+  transform: scale(.97);
+}
+
+.botao-romantico:hover::after,
+.button:hover::after,
+.logout-button:hover::after,
+.gallery-file-label:hover::after {
+  left: 125%;
+}
+
+.efeito-ripple-contenedor {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+
+.efeito-ripple {
+  position: absolute;
+  z-index: 5;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-superficie) 55%, var(--cor-realce));
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple-ternura .6s ease-out forwards;
+}
+
+.yin-yang-logo,
+.hero-yin-yang-svg {
+  transform-origin: center;
+  animation: yin-pulsa 3s ease-in-out infinite;
+}
+
+:root[data-tema="campo"] .efeitos-camada::after,
+:root[data-tema="pascoa"] .efeitos-camada::after {
+  position: absolute;
+  right: 0;
+  bottom: -1.1rem;
+  left: 0;
+  height: 3.5rem;
+  color: var(--cor-realce-secundario);
+  content: "✿  ❀   ✾     ✿     ❀   ✿      ✾    ❀   ✿";
+  font-size: clamp(1.7rem, 5vw, 3rem);
+  letter-spacing: .45em;
+  opacity: .48;
+  text-align: center;
+  text-shadow: 0 -7px 0 color-mix(in srgb, var(--cor-realce) 50%, transparent);
+  transform-origin: bottom center;
+  animation: flores-nascem-ao-vento 5s ease-in-out infinite alternate;
+}
+
+:root[data-tema="campo"] .efeitos-camada::before {
+  position: absolute;
+  top: 24%;
+  left: -3rem;
+  content: "🦋   🐝";
+  font-size: 1.15rem;
+  opacity: .58;
+  animation: borboleta-passa 27s linear infinite;
+}
+
+:root[data-tema="sol"] body::after {
+  position: fixed;
+  z-index: 0;
+  top: 31%;
+  left: -3rem;
+  content: "🦋";
+  font-size: 1.15rem;
+  opacity: .58;
+  pointer-events: none;
+  animation: borboleta-passa 34s linear infinite;
+}
+
+:root[data-tema="sol"] .efeitos-camada::before {
+  position: absolute;
+  top: 9vh;
+  right: 10vw;
+  width: 9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor-realce-secundario) 24%, transparent), transparent 68%);
+  content: "";
+  animation: sol-rodar 35s linear infinite;
+}
+
+:root[data-tema="sol"] .efeitos-camada::after {
+  position: absolute;
+  top: 17%;
+  left: -6rem;
+  content: "☁";
+  color: var(--cor-superficie);
+  font-size: 4rem;
+  opacity: .68;
+  animation: nuvem-passa 48s linear infinite;
+}
+
+:root[data-tema="nublado"] .efeitos-camada::before,
+:root[data-tema="nublado"] .efeitos-camada::after {
+  position: absolute;
+  color: var(--cor-realce-secundario);
+  content: "☁";
+  font-size: 5rem;
+  opacity: .2;
+  animation: nuvem-passa 62s linear infinite;
+}
+
+:root[data-tema="nublado"] .efeitos-camada::before { top: 12%; left: -6rem; }
+:root[data-tema="nublado"] .efeitos-camada::after { top: 38%; left: -10rem; animation-delay: -25s; }
+
+:root[data-tema="noite"] .efeitos-camada::before {
+  position: absolute;
+  top: 8vh;
+  right: 8vw;
+  color: var(--cor-dourado);
+  content: "☾";
+  font-size: 3rem;
+  opacity: .65;
+}
+
+:root[data-tema="noite"] .efeitos-camada::after {
+  position: absolute;
+  top: 30%;
+  left: -2rem;
+  color: var(--cor-dourado);
+  content: "✧";
+  font-size: 1.5rem;
+  animation: pirilampo-passa 22s linear infinite;
+}
+
+:root[data-tema="noite-estrelas"] .efeitos-camada::after {
+  position: absolute;
+  top: 13%;
+  left: -3rem;
+  color: var(--cor-dourado);
+  content: "✦";
+  font-size: 1.4rem;
+  animation: estrela-cadente 18s ease-in infinite;
+}
+
+:root[data-tema="chuva"] .efeitos-camada::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1.3rem;
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--cor-realce-secundario) 35%, transparent), transparent 70%);
+  content: "";
+  animation: ondulacao-chuva 2.8s ease-in-out infinite;
+}
+
+:root[data-tema="chuva"] .site-header::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100%;
+  background-image: repeating-linear-gradient(105deg, transparent 0 24px, color-mix(in srgb, var(--cor-realce-secundario) 24%, transparent) 25px 26px, transparent 27px 48px);
+  content: "";
+  opacity: .45;
+  pointer-events: none;
+}
+
+:root[data-tema="natal"] .site-header::before {
+  position: absolute;
+  z-index: 2;
+  top: .15rem;
+  right: .5rem;
+  left: .5rem;
+  height: 12px;
+  background-image:
+    radial-gradient(circle, var(--cor-realce) 0 3px, transparent 4px),
+    radial-gradient(circle, var(--cor-dourado) 0 3px, transparent 4px),
+    radial-gradient(circle, var(--cor-realce-secundario) 0 3px, transparent 4px);
+  background-position: 0 0, 18px 0, 36px 0;
+  background-size: 54px 12px;
+  content: "";
+  animation: luzes-piscam 1.8s steps(2, end) infinite alternate;
+  pointer-events: none;
+}
+
+:root[data-tema="natal"] .site-header::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 4px;
+  background: repeating-linear-gradient(110deg, var(--cor-realce) 0 12px, var(--cor-superficie) 12px 24px, var(--cor-realce-secundario) 24px 36px, var(--cor-superficie) 36px 48px);
+  content: "";
+  pointer-events: none;
+}
+
+:root[data-tema="natal"] .brand::before {
+  position: absolute;
+  top: .25rem;
+  left: 1.8rem;
+  width: 14px;
+  height: 9px;
+  border-radius: 100% 0 35% 20%;
+  background: var(--cor-realce);
+  box-shadow: 0 3px 0 var(--cor-superficie);
+  content: "";
+  transform: rotate(-24deg);
+}
+
+:root[data-tema="natal"] .brand { position: relative; }
+
+:root[data-tema="natal"] .brand::after {
+  position: absolute;
+  top: .05rem;
+  left: 2.35rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  content: "";
+}
+
+:root[data-tema="natal"] h1,
+:root[data-tema="natal"] h2 {
+  position: relative;
+  color: var(--cor-gelo);
+  background: linear-gradient(180deg, var(--cor-superficie), var(--cor-realce-secundario));
+  background-clip: text;
+  filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--cor-realce-secundario) 50%, transparent));
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-tema="natal"] .page-content h1::after {
+  position: absolute;
+  right: 0;
+  bottom: -.7rem;
+  left: 0;
+  height: .85rem;
+  background: linear-gradient(135deg, transparent 0 12%, var(--cor-gelo) 13% 17%, transparent 18% 29%, var(--cor-gelo) 30% 34%, transparent 35% 48%, var(--cor-gelo) 49% 53%, transparent 54% 70%, var(--cor-gelo) 71% 75%, transparent 76%);
+  clip-path: polygon(0 0, 100% 0, 100% 48%, 91% 100%, 84% 48%, 73% 80%, 66% 45%, 52% 100%, 43% 46%, 34% 72%, 27% 45%, 17% 100%, 11% 48%, 0 76%);
+  content: "";
+  opacity: .68;
+}
+
+:root[data-tema="natal"] .home-hero,
+:root[data-tema="natal"] .contador-card,
+:root[data-tema="natal"] .quick-card,
+:root[data-tema="natal"] .highlight-card,
+:root[data-tema="natal"] .gallery-card,
+:root[data-tema="natal"] .cartao-recordacao,
+:root[data-tema="natal"] .cartinha-envelope {
+  box-shadow: inset 0 7px 0 color-mix(in srgb, var(--cor-superficie) 88%, var(--cor-realce-secundario)), 0 8px 26px color-mix(in srgb, var(--cor-realce-secundario) 9%, transparent);
+}
+
+:root[data-tema="natal"] .efeitos-camada::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: .65rem;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--cor-superficie) 76%, transparent));
+  content: "";
+}
+
+:root[data-tema="halloween"] .efeitos-camada::before {
+  position: absolute;
+  top: 20%;
+  left: -4rem;
+  content: "🦇";
+  font-size: 1.5rem;
+  animation: borboleta-passa 30s linear infinite;
+}
+
+:root[data-tema="halloween"] h1,
+:root[data-tema="halloween"] h2 {
+  text-shadow: 0 0 12px color-mix(in srgb, var(--cor-realce) 35%, transparent);
+}
+
+:root[data-tema="halloween"] .page-content::before {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 4rem;
+  height: 4rem;
+  background: repeating-radial-gradient(circle at 0 0, transparent 0 10px, color-mix(in srgb, var(--cor-realce-secundario) 28%, transparent) 11px 12px, transparent 13px 20px);
+  content: "";
+  opacity: .5;
+  pointer-events: none;
+}
+
+:root[data-tema="pascoa"] .efeitos-camada::before {
+  position: absolute;
+  top: 34%;
+  right: -3rem;
+  content: "🐇";
+  font-size: 1.6rem;
+  opacity: .65;
+  animation: borboleta-passa 34s linear infinite reverse;
+}
+
+:root[data-tema="pascoa"] .efeitos-camada::after {
+  top: 14%;
+  right: 8%;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  height: auto;
+  content: "🥚  🥚";
+  font-size: 1.5rem;
+  letter-spacing: .3rem;
+  text-shadow: none;
+  animation: ovos-pascoa 7s ease-in-out infinite alternate;
+}
+
+:root[data-tema="ano-novo"] h1,
+:root[data-tema="ano-novo"] h2 {
+  color: var(--cor-dourado);
+  text-shadow: 0 0 13px color-mix(in srgb, var(--cor-dourado) 45%, transparent);
+}
+
+:root[data-tema="aniversario"] .efeitos-camada::after {
+  position: absolute;
+  right: 8vw;
+  bottom: -1rem;
+  content: "🎈  🎈   🎈";
+  font-size: 2.5rem;
+  opacity: .7;
+  animation: baloes-sobem 8s ease-in-out infinite;
+}
+
+:root[data-tema="aniversario"] .site-header::after {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  padding: .2rem .7rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 0 0 .7rem .7rem;
+  background: var(--cor-superficie);
+  color: var(--cor-realce);
+  content: "Parabéns ☯";
+  font-family: "Kalam", cursive;
+  font-size: .8rem;
+}
+
+.efeitos-camada[data-tema="pedido"]::after,
+.efeitos-camada[data-tema="primeiro-date"]::after {
+  position: absolute;
+  top: 20%;
+  right: 10%;
+  content: "✿";
+  color: var(--cor-bochecha);
+  font-size: 1.4rem;
+  animation: petala-lenta 12s linear infinite;
+}
+
+.efeitos-camada[data-tema="noite"]::before {
+  position: absolute;
+  top: 12%;
+  right: 11%;
+  content: "☾";
+  color: var(--cor-dourado);
+  font-size: 2.5rem;
+  opacity: .7;
+}
+
+.efeitos-definicoes {
+  display: grid;
+  gap: .75rem;
+  max-width: 700px;
+  margin-top: 1.5rem;
+  padding: clamp(1.2rem, 4vw, 2rem);
+  border: 1px solid var(--cor-borda);
+  border-radius: 1.25rem;
+  background: var(--cor-superficie);
+}
+
+.efeitos-definicoes h2,
+.efeitos-definicoes p {
+  margin: 0;
+}
+
+.efeitos-definicoes > p,
+.efeitos-nota {
+  color: var(--cor-texto-suave);
+}
+
+.efeitos-controlo {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .65rem;
+  color: var(--cor-texto);
+}
+
+.efeitos-controlo input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--cor-realce);
+}
+
+.efeitos-intensidade select {
+  min-height: 40px;
+  padding: .35rem .65rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: .6rem;
+  background: var(--cor-input);
+  color: var(--cor-texto);
+}
+
+.efeitos-mensagem {
+  min-height: 1.5rem;
+  color: var(--cor-realce-secundario);
+  font-size: .88rem;
+}
+
+.efeitos-mensagem.is-error { color: var(--cor-erro); }
+.efeitos-nota { font-size: .82rem; }
+
+:root[data-efeitos-ativos="nao"] *,
+:root[data-efeitos-ativos="nao"] *::before,
+:root[data-efeitos-ativos="nao"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes entrada-romantica {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ripple-ternura {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(20); }
+}
+
+@keyframes yin-pulsa {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.06) rotate(8deg); }
+}
+
+@keyframes flores-nascem-ao-vento {
+  from { opacity: .2; transform: scaleY(.1) translateX(-6px); }
+  to { opacity: .62; transform: scaleY(1) translateX(8px) rotate(1deg); }
+}
+
+@keyframes borboleta-passa {
+  to { transform: translateX(calc(100vw + 8rem)) translateY(-2rem); }
+}
+
+@keyframes sol-rodar { to { transform: rotate(360deg); } }
+@keyframes nuvem-passa { to { transform: translateX(calc(100vw + 12rem)); } }
+@keyframes pirilampo-passa { to { transform: translate(100vw, -2rem); opacity: .1; } }
+@keyframes estrela-cadente { 0%, 75% { transform: translate(0); opacity: 0; } 82% { opacity: .85; } 100% { transform: translate(110vw, 22vh); opacity: 0; } }
+@keyframes ondulacao-chuva { 50% { opacity: .3; transform: scaleY(1.3); } }
+@keyframes luzes-piscam { to { opacity: .42; } }
+@keyframes petala-lenta { to { transform: translate(-20vw, 45vh) rotate(260deg); opacity: .15; } }
+@keyframes baloes-sobem { 50% { transform: translateY(-30px); } }
+@keyframes ovos-pascoa { to { transform: translateY(8px) rotate(5deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .efeitos-camada,
+  .efeitos-camada *,
+  .page-content > *,
+  .quick-cards > *,
+  .home-highlights > *,
+  .gallery-grid > *,
+  .grelha-recordacoes > *,
+  .grelha-envelopes > *,
+  .lista-enviadas > *,
+  .recordacoes-lista > *,
+  .cartinhas-lista > *,
+  .yin-yang-logo,
+  .hero-yin-yang-svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}

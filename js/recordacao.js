@@ -6,6 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { iniciarPaginaProtegida } from "./app-shell.js";
 import { db } from "./firebase.js";
+import { iniciarEfeitos } from "./efeitos.js";
 import { uploadImagem, urlImagemCloudinary } from "./cloudinary.js";
 import { contarTempoDesde, lerDataLocal } from "./recordacoes-datas.js";
 
@@ -79,6 +80,7 @@ function renderizarRecordacao(recordacao) {
   recordacaoActual = recordacao;
   conteudo.hidden = false;
   conteudo.dataset.estiloRecordacao = estilosPermitidos.has(recordacao.estilo) ? recordacao.estilo : "campo-flores";
+  iniciarEfeitos(document.documentElement.dataset.tema || "campo", conteudo.dataset.estiloRecordacao);
 
   const titulo = recordacao.titulo || "Uma recordação nossa";
   document.querySelector("#detalhe-titulo").textContent = titulo;
@@ -178,6 +180,11 @@ async function apagarRecordacao() {
 async function iniciarPagina() {
   const utilizador = await iniciarPaginaProtegida();
   if (!utilizador) return;
+  document.addEventListener("tema:alterado", (evento) => {
+    if (!recordacaoActual) return;
+    const tema = evento.detail?.temaEfectivo || evento.detail?.tema || "campo";
+    iniciarEfeitos(tema, conteudo.dataset.estiloRecordacao || "campo-flores");
+  });
 
   const id = new URLSearchParams(window.location.search).get("id");
   if (!id) {

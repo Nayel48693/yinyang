@@ -71,7 +71,12 @@ export async function montarNavbar(utilizador) {
       </button>
       <div class="navigation-wrap" id="site-navigation">
         <nav class="main-nav" aria-label="Navegação principal">
-          ${PAGINAS.map(([etiqueta, destino]) => `<a href="./${destino}"${actual === destino ? ' aria-current="page"' : ""}>${etiqueta}</a>`).join("")}
+          ${PAGINAS.map(([etiqueta, destino]) => {
+            const badge = destino === "cartinhas.html"
+              ? '<span id="cartinhas-nao-lidas-navbar" class="letters-unread-count" aria-live="polite" hidden>0</span>'
+              : "";
+            return `<a href="./${destino}"${actual === destino ? ' aria-current="page"' : ""}>${etiqueta}${badge}</a>`;
+          }).join("")}
         </nav>
         <div class="nav-tools">
           <form class="nav-search" role="search" aria-label="Pesquisar no nosso espaço">
@@ -100,6 +105,7 @@ export async function montarNavbar(utilizador) {
   configurarMenu(navRoot);
   configurarPesquisa(navRoot);
   configurarContadorNaoLidas(navRoot, utilizador);
+  configurarContadorCartinhas(navRoot, utilizador);
   configurarTemas(navRoot);
 
   navRoot.querySelector(".logout-button").addEventListener("click", async () => {
@@ -110,6 +116,25 @@ export async function montarNavbar(utilizador) {
       console.error("Não foi possível terminar a sessão.", error);
       window.alert("Não foi possível terminar a sessão. Tenta novamente.");
     }
+  });
+}
+
+function configurarContadorCartinhas(navRoot, utilizador) {
+  const badge = navRoot.querySelector("#cartinhas-nao-lidas-navbar");
+  if (!badge) return;
+
+  onSnapshot(collection(db, "cartinhas"), (snapshot) => {
+    const total = snapshot.docs.filter((cartinha) => {
+      const dados = cartinha.data();
+      return dados.destinatarioUid === utilizador.uid && dados.aberta !== true;
+    }).length;
+    badge.textContent = total > 99 ? "99+" : String(total);
+    badge.hidden = total === 0;
+  }, (erro) => {
+    console.error("Não foi possível contar as cartinhas por abrir na navegação.", {
+      codigo: erro.code,
+      mensagem: erro.message
+    }, erro);
   });
 }
 

@@ -8,6 +8,8 @@
 .main-nav, .nav-tools { display: grid; gap: .3rem; }
 .main-nav a { padding: .65rem .75rem; border-radius: .6rem; color: var(--cor-texto); font-size: .9rem; text-decoration: none; }
 .main-nav a:hover, .main-nav a[aria-current="page"] { background: color-mix(in srgb, var(--cor-realce) 12%, transparent); color: var(--cor-realce); }
+.letters-unread-count { display: inline-grid; min-width: 18px; height: 18px; margin-left: .3rem; padding: 0 .25rem; place-items: center; border-radius: 999px; background: var(--cor-bochecha); color: var(--cor-texto); font-size: .65rem; font-weight: 700; }
+.letters-unread-count[hidden] { display: none; }
 .nav-tools { align-items: stretch; }
 .nav-search { display: flex; min-width: 0; align-items: center; border: 1px solid var(--cor-borda); border-radius: .7rem; background: var(--cor-input); }
 .nav-search input { width: 100%; min-width: 0; padding: .6rem .7rem; border: 0; outline: 0; background: transparent; color: var(--cor-texto); }

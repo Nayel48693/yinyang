@@ -1,12 +1,117 @@
 <!doctype html>
 <html lang="pt-PT">
   <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f0e5"><title>Cartinhas — Yin Yang</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f0e5">
+    <title>Cartinhas para o meu amor — Yin Yang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/temas.css">
+    <link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/cartinhas.css">
     <script type="module" src="./js/cartinhas.js"></script>
   </head>
-  <body><div id="app-navbar"></div><main class="page-content"><p class="eyebrow">Palavras guardadas</p><h1>Cartinhas</h1><p class="phase-note">As nossas cartas chegam na Fase 5.</p></main><div id="app-footer"></div></body>
+  <body>
+    <div id="app-navbar"></div>
+    <main class="page-content cartinhas-pagina">
+      <header class="cartinhas-intro">
+        <p class="eyebrow">Palavras só nossas</p>
+        <h1>Cartinhas, meu amor</h1>
+        <p>Escreve com o coração. Cada palavra fica guardada no nosso cantinho.</p>
+        <div class="romantic-divider" aria-hidden="true"><span>☯</span><i></i><span>☯</span></div>
+      </header>
+      <p id="mensagem-cartinhas" class="mensagem-pagina" role="status" aria-live="polite"></p>
+
+      <div class="cartinhas-tabs" role="tablist" aria-label="As nossas cartinhas">
+        <button id="separador-escrever" class="cartinhas-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="painel-escrever" data-tab="escrever">
+          Escrever <span aria-hidden="true">☯</span>
+        </button>
+        <button id="separador-recebidas" class="cartinhas-tab" type="button" role="tab" aria-selected="false" aria-controls="painel-recebidas" data-tab="recebidas" tabindex="-1">
+          Recebidas <span id="contagem-recebidas" class="cartinhas-badge" hidden>0</span>
+        </button>
+        <button id="separador-enviadas" class="cartinhas-tab" type="button" role="tab" aria-selected="false" aria-controls="painel-enviadas" data-tab="enviadas" tabindex="-1">
+          Enviadas
+        </button>
+      </div>
+
+      <section id="painel-escrever" class="cartinhas-painel" role="tabpanel" aria-labelledby="separador-escrever" data-painel="escrever">
+        <form id="form-cartinha" class="form-cartinha">
+          <input id="cartinha-id" name="id" type="hidden">
+          <div class="cartinha-destinatario">
+            <label for="cartinha-para">Para:</label>
+            <input id="cartinha-para" name="destinatarioNome" type="text" readonly>
+          </div>
+          <div class="cartinha-escrita-layout">
+            <div class="carta-envelope-area">
+              <div id="carta-envelope" class="carta-envelope" data-envelope="creme" aria-label="Envelope aberto com uma carta">
+                <div class="envelope-corpo"></div>
+                <div class="envelope-papel-animacao" id="carta-papel-animacao">
+                  <textarea id="cartinha-texto" name="texto" maxlength="2000" required aria-label="Texto da cartinha" placeholder="Meu amor…"></textarea>
+                </div>
+                <div class="envelope-bolso"></div>
+                <div class="envelope-aba"></div>
+                <span id="selo-envio" class="selo-yin" aria-hidden="true">☯</span>
+                <span class="brilho-envio" aria-hidden="true">✦ ✧ ✦</span>
+              </div>
+              <p class="envelope-instrucao">Uma carta pequena, cheia de nós.</p>
+            </div>
+            <div class="cartinha-opcoes">
+              <label for="cartinha-papel">Papel de carta</label>
+              <select id="cartinha-papel" class="campo-romantico" name="papel">
+                <option value="creme">Creme</option>
+                <option value="rosa">Rosa</option>
+                <option value="kraft">Kraft</option>
+                <option value="branco">Branco</option>
+              </select>
+              <label for="cartinha-envelope">Cor do envelope</label>
+              <select id="cartinha-envelope" class="campo-romantico" name="envelope">
+                <option value="vermelho">Vermelho</option>
+                <option value="creme">Creme</option>
+                <option value="rosa">Rosa</option>
+                <option value="kraft">Kraft</option>
+              </select>
+              <p class="cartinha-contador"><span id="contador-caracteres">0</span> / 2000 caracteres</p>
+              <button id="enviar-cartinha" class="botao-romantico botao-principal" type="submit">
+                <span class="cartinha-botao-simbolo" aria-hidden="true">☯</span>
+                <span id="rotulo-enviar">Enviar cartinha</span>
+                <span class="yin-spinner cartinha-loading" aria-hidden="true">☯</span>
+              </button>
+            </div>
+          </div>
+          <p id="mensagem-escrever" class="mensagem-pagina" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="painel-recebidas" class="cartinhas-painel" role="tabpanel" aria-labelledby="separador-recebidas" data-painel="recebidas" hidden>
+        <div class="cartinhas-lista-cabecalho">
+          <h2>As que chegaram até mim</h2>
+          <p>Abre o selo para ler as minhas palavras.</p>
+        </div>
+        <div id="lista-recebidas" class="grelha-envelopes"></div>
+      </section>
+
+      <section id="painel-enviadas" class="cartinhas-painel" role="tabpanel" aria-labelledby="separador-enviadas" data-painel="enviadas" hidden>
+        <div class="cartinhas-lista-cabecalho">
+          <h2>As que enviei</h2>
+          <p>Enquanto não forem abertas, ainda podes editá-las ou apagá-las.</p>
+        </div>
+        <div id="lista-enviadas" class="lista-enviadas"></div>
+      </section>
+    </main>
+    <div id="app-footer"></div>
+
+    <dialog id="leitura-cartinha" class="dialog-cartinha" aria-labelledby="leitura-titulo">
+      <article id="papel-leitura" class="papel-leitura" data-papel="creme">
+        <div class="papel-leitura-selo" aria-hidden="true">☯</div>
+        <p id="leitura-remetente" class="leitura-remetente"></p>
+        <h2 id="leitura-titulo">Uma cartinha para ti</h2>
+        <time id="leitura-data" class="leitura-data"></time>
+        <p id="leitura-texto" class="leitura-texto"></p>
+        <button id="fechar-leitura" class="botao-romantico botao-principal" type="button"><span aria-hidden="true">☯</span> Fechar cartinha</button>
+      </article>
+    </dialog>
+  </body>
 </html>

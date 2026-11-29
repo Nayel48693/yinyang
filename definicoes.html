@@ -8,5 +8,30 @@
     <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
     <script type="module" src="./js/definicoes.js"></script>
   </head>
-  <body><div id="app-navbar"></div><main class="page-content"><p class="eyebrow">O nosso espaço</p><h1>Definições</h1><p class="phase-note">As restantes definições chegam nas fases seguintes.</p></main><div id="app-footer"></div></body>
+  <body>
+    <div id="app-navbar"></div>
+    <main class="page-content">
+      <p class="eyebrow">O nosso espaço</p>
+      <h1>Definições</h1>
+      <section class="efeitos-definicoes" aria-labelledby="titulo-efeitos">
+        <h2 id="titulo-efeitos">Animações sazonais</h2>
+        <p>Pequenos detalhes para enfeitar o nosso cantinho. A preferência é partilhada entre os dois.</p>
+        <label class="efeitos-controlo">
+          <input id="efeitos-activados" type="checkbox">
+          <span>Mostrar animações</span>
+        </label>
+        <label class="efeitos-controlo efeitos-intensidade">
+          <span>Intensidade</span>
+          <select id="efeitos-intensidade">
+            <option value="baixa">Baixa</option>
+            <option value="media">Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </label>
+        <p id="mensagem-efeitos" class="efeitos-mensagem" aria-live="polite"></p>
+        <p class="efeitos-nota">O sistema também respeita a preferência de movimento reduzido do dispositivo.</p>
+      </section>
+    </main>
+    <div id="app-footer"></div>
+  </body>
 </html>

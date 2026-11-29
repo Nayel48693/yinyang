@@ -57,6 +57,25 @@ function mostrarMensagem(texto, erro = false, alvo = mensagemPagina) {
   alvo.classList.toggle("mensagem-erro", erro);
 }
 
+function mensagemErroGravacao(erro) {
+  const codigo = typeof erro?.code === "string" ? erro.code : "";
+  const mensagemOriginal = erro?.message || "Sem detalhes fornecidos.";
+  const permissaoNegada = codigo === "permission-denied" || codigo.endsWith("/permission-denied");
+  const explicacao = permissaoNegada
+    ? "As regras do Firestore não permitem guardar; verifica os UIDs autorizados e publica as regras actualizadas."
+    : "Não foi possível guardar a recordação.";
+  return codigo
+    ? `${explicacao} (Firebase ${codigo}: ${mensagemOriginal})`
+    : `${explicacao} (${mensagemOriginal})`;
+}
+
+function registarErroGravacao(contexto, erro) {
+  console.error(contexto, {
+    codigo: erro?.code || "erro-local",
+    mensagem: erro?.message || "Sem detalhes fornecidos."
+  }, erro);
+}
+
 function urlCloudinarySegura(valor) {
   try {
     const url = new URL(valor);
@@ -185,8 +204,8 @@ async function criarRecordacoesIniciais() {
     mostrarMensagem("As nossas recordações já estão guardadas.");
     mostrarToast("As nossas primeiras memórias estão no seu lugar ☯");
   } catch (erro) {
-    console.error("Não foi possível criar as recordações iniciais.", erro);
-    mostrarMensagem("Não foi possível criar as recordações. Verifica a ligação e as regras do Firestore.", true);
+    registarErroGravacao("Falha ao criar as recordações iniciais.", erro);
+    mostrarMensagem(mensagemErroGravacao(erro), true);
   } finally {
     botaoIniciais.disabled = false;
     botaoIniciais.classList.remove("is-loading");
@@ -239,8 +258,8 @@ async function guardarRecordacao(evento) {
     esconderFormulario();
     mostrarToast("Uma memória mais para o nosso cantinho ☯");
   } catch (erro) {
-    console.error("Não foi possível guardar a recordação.", erro);
-    mostrarMensagem(erro.message || "Não foi possível guardar. Tenta novamente.", true, mensagemFormulario);
+    registarErroGravacao(id ? "Falha ao actualizar a recordação." : "Falha ao criar uma nova recordação.", erro);
+    mostrarMensagem(mensagemErroGravacao(erro), true, mensagemFormulario);
   } finally {
     botao.disabled = false;
     botao.classList.remove("is-loading");
@@ -256,8 +275,8 @@ async function apagarRecordacao(recordacao, botao) {
     await deleteDoc(doc(db, "recordacoes", recordacao.id));
     mostrarMensagem("A recordação foi removida.");
   } catch (erro) {
-    console.error("Não foi possível apagar a recordação.", erro);
-    mostrarMensagem("Não foi possível apagar esta recordação. Tenta novamente.", true);
+    registarErroGravacao("Falha ao apagar a recordação.", erro);
+    mostrarMensagem(mensagemErroGravacao(erro), true);
   } finally {
     botao.disabled = false;
     botao.classList.remove("is-loading");
