@@ -16,12 +16,64 @@
   </head>
   <body>
     <div id="app-navbar"></div>
-    <main class="page-content">
-      <section class="welcome-card">
+    <main class="page-content home-page">
+      <section class="home-hero" aria-labelledby="home-title">
+        <p id="home-status" class="home-status" role="alert" hidden></p>
         <p class="eyebrow">O nosso cantinho</p>
-        <h1>Yin Yang</h1>
-        <p>Um espaço só nosso, para guardar tudo o que vamos vivendo.</p>
-        <div class="page-placeholder" aria-hidden="true"><span class="yin-yang-mark"></span></div>
+        <h1 id="home-title">Dois caminhos, um só equilíbrio</h1>
+        <p class="home-intro">Meu amor, este é o nosso cantinho para guardar tudo o que vamos vivendo, ao nosso ritmo.</p>
+        <button id="bonecos-pose" class="bonecos-button" type="button" aria-label="Mudar a pose dos bonecos">
+          <span id="bonecos-ilustracao" class="bonecos-ilustracao"></span>
+          <span id="hero-yin-yang" class="hero-yin-yang" aria-hidden="true"></span>
+        </button>
+        <p class="pose-hint">Toca nos bonecos para mudar a pose</p>
+      </section>
+      <div class="romantic-divider" aria-hidden="true"><span>☯</span><i></i><span>☯</span></div>
+
+      <section class="contador-card" aria-labelledby="contador-titulo">
+        <p class="eyebrow">Desde aquele sim</p>
+        <h2 id="contador-titulo">O nosso tempo juntos</h2>
+        <p id="contador-data" class="contador-data">Desde 11 de setembro de 2026</p>
+        <div id="contador-tempo" class="contador-tempo" aria-live="off">
+          <div><strong id="tempo-anos">0</strong><span>anos</span></div>
+          <div><strong id="tempo-meses">0</strong><span>meses</span></div>
+          <div><strong id="tempo-dias">0</strong><span>dias</span></div>
+          <div><strong id="tempo-horas">0</strong><span>horas</span></div>
+          <div><strong id="tempo-minutos">0</strong><span>minutos</span></div>
+          <div><strong id="tempo-segundos">0</strong><span>segundos</span></div>
+        </div>
+      </section>
+
+      <section class="home-dashboard" aria-labelledby="acessos-titulo">
+        <div class="home-section-heading">
+          <div><p class="eyebrow">Um bocadinho de tudo</p><h2 id="acessos-titulo">O nosso espaço</h2></div>
+        </div>
+        <div class="quick-cards">
+          <a class="quick-card" href="./recordacoes.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Recordações</strong><span>Os momentos que nos trouxeram até aqui</span><small id="resumo-recordacoes">A nossa história</small></span></a>
+          <a class="quick-card" href="./galeria.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Galeria</strong><span>Os nossos momentos em imagens</span><small id="resumo-fotos">0 fotografias</small></span></a>
+          <a class="quick-card" href="./cartinhas.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Cartinhas</strong><span>Palavras guardadas com carinho</span><small id="resumo-cartinhas">0 por ler</small></span></a>
+          <a class="quick-card" href="./presentes.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Presentes</strong><span>Pequenos gestos, grandes memórias</span><small id="resumo-presentes">0 presentes</small></span></a>
+          <a class="quick-card" href="./poupanca.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Poupança</strong><span>Um sonho a construir a dois</span><small id="resumo-poupanca">0 € poupados</small></span></a>
+          <a class="quick-card" href="./chat.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Conversa</strong><span>Estamos sempre por perto</span><small>Falar um bocadinho</small></span></a>
+        </div>
+      </section>
+
+      <section class="home-highlights" aria-label="Próxima data especial e fotografia recente">
+        <article class="highlight-card next-special-card">
+          <p class="eyebrow">A seguir no nosso calendário</p>
+          <h2 id="proxima-data-titulo">A próxima data especial</h2>
+          <p id="proxima-data-descricao" class="highlight-copy">A procurar um motivo para celebrar…</p>
+          <time id="proxima-data-valor" class="highlight-date"></time>
+        </article>
+        <article class="highlight-card latest-photo-card">
+          <p class="eyebrow">Um momento recente</p>
+          <h2>Última fotografia</h2>
+          <a id="ultima-foto-ligacao" class="latest-photo-link" href="./galeria.html">
+            <img id="ultima-foto-imagem" alt="" hidden>
+            <span id="ultima-foto-placeholder" class="latest-photo-placeholder">As fotografias que guardarmos aparecerão aqui.</span>
+            <span id="ultima-foto-titulo" class="latest-photo-title"></span>
+          </a>
+        </article>
       </section>
     </main>
     <div id="app-footer"></div>

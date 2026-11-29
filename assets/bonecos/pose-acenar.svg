@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 250" role="img" aria-labelledby="titulo">
+  <title id="titulo">Os dois a acenar</title>
+  <g fill="none" stroke="var(--cor-realce)" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M144 117 180 145 217 153m99-36-35 28-35 8"/>
+    <path d="m188 177-12 48m84-48 12 48M196 117l-24 34m92-34 24 34"/>
+    <path d="M126 112 102 82 96 53m238 59 24-30 6-29"/>
+    <path d="m89 52-5-12m12 13 1-15m7 16 7-11m238 9 5-12m-12 13-1-15m-7 16-7-11"/>
+  </g>
+  <path d="m184 111 33 4v66h-56v-58q0-12 23-12m92 0-33 4v66h56v-58q0-12-23-12" fill="var(--cor-realce)"/>
+  <g fill="var(--pele-ele)" stroke="var(--cor-texto)" stroke-width="3"><circle cx="142" cy="73" r="32"/></g>
+  <g fill="var(--pele-ela)" stroke="var(--cor-texto)" stroke-width="3"><circle cx="318" cy="73" r="32"/></g>
+  <g fill="var(--cor-texto)"><circle cx="132" cy="70" r="2.7"/><circle cx="151" cy="70" r="2.7"/><circle cx="308" cy="70" r="2.7"/><circle cx="327" cy="70" r="2.7"/></g>
+  <g fill="none" stroke="var(--cor-texto)" stroke-linecap="round" stroke-width="2.5"><path d="M134 83q8 8 16 0m150 0q8 8 16 0"/></g>
+  <g fill="var(--cor-bochecha)" opacity=".75"><ellipse cx="123" cy="79" rx="6" ry="3"/><ellipse cx="160" cy="79" rx="6" ry="3"/><ellipse cx="299" cy="79" rx="6" ry="3"/><ellipse cx="336" cy="79" rx="6" ry="3"/></g>
+</svg>

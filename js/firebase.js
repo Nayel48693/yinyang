@@ -8,7 +8,7 @@ const configPlaceholder = Object.values(firebaseConfig).some((value) =>
 );
 
 if (configPlaceholder) {
-  throw new Error("Configure o ficheiro js/firebase-config.js antes de iniciar a aplicação.");
+  throw new Error("Configure o ficheiro firebase-config.js na raiz do projecto antes de iniciar a aplicação.");
 }
 
 const app = initializeApp(firebaseConfig);

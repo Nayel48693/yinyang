@@ -1,14 +1,16 @@
 :root,
 :root[data-tema="campo"] {
-  --cor-fundo: #f5f0e5;
-  --cor-superficie: #fffdf8;
-  --cor-input: #fffefa;
+  --cor-fundo: #f7f0eb;
+  --cor-superficie: #fffaf7;
+  --cor-input: #fffdfb;
   --cor-texto: #30362d;
   --cor-texto-suave: #626b5d;
-  --cor-realce: #64845c;
-  --cor-borda: #dfe4d4;
+  --cor-realce: #8f4d65;
+  --cor-borda: #e8d8dc;
   --cor-erro: #a63b3b;
-  --logo-cutout: #fffdf8;
+  --cor-bochecha: #d68a9c;
+  --cor-dourado: #b98c4b;
+  --logo-cutout: #fffaf7;
 }
 
 :root[data-tema="sol"] { --cor-fundo: #fff4d8; --cor-superficie: #fffdf3; --cor-input: #fffef8; --cor-texto: #493b27; --cor-texto-suave: #796447; --cor-realce: #c78832; --cor-borda: #f0dfb8; --logo-cutout: #fffdf3; }

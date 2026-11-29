@@ -1,12 +1,79 @@
 <!doctype html>
 <html lang="pt-PT">
   <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f0e5"><title>Recordações — Yin Yang</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f0e5">
+    <title>As nossas recordações — Yin Yang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/temas.css">
+    <link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/recordacoes.css">
     <script type="module" src="./js/recordacoes.js"></script>
   </head>
-  <body><div id="app-navbar"></div><main class="page-content"><p class="eyebrow">A nossa história</p><h1>Recordações</h1><p class="phase-note">As nossas recordações vão aparecer aqui na Fase 2.</p></main><div id="app-footer"></div></body>
+  <body>
+    <div id="app-navbar"></div>
+    <main class="page-content recordacoes-page">
+      <header class="recordacoes-intro">
+        <p class="eyebrow">O nosso caminho, meu amor</p>
+        <h1>Recordações</h1>
+        <p>Pequenos dias, grandes pedaços de nós. Cada lembrança tem o seu lugar no nosso cantinho.</p>
+        <div class="romantic-divider" aria-hidden="true"><span>☯</span><i></i><span>☯</span></div>
+      </header>
+
+      <section class="recordacoes-ferramentas" aria-label="Adicionar recordações">
+        <button id="criar-iniciais" class="botao-romantico botao-secundario" type="button" hidden>
+          <span aria-hidden="true">☯</span> Criar as nossas recordações iniciais
+        </button>
+        <button id="mostrar-formulario" class="botao-romantico botao-principal" type="button" aria-expanded="false" aria-controls="form-recordacao">
+          <span aria-hidden="true">☯</span> Guardar uma nova recordação
+        </button>
+        <label class="sr-only" for="filtro-recordacoes">Pesquisar nas nossas recordações</label>
+        <input id="filtro-recordacoes" class="campo-romantico" type="search" placeholder="Pesquisar nas nossas recordações…" autocomplete="off">
+      </section>
+
+      <form id="form-recordacao" class="form-recordacao" hidden>
+        <div class="form-recordacao-cabecalho">
+          <span class="yin-spinner" aria-hidden="true">☯</span>
+          <div><p class="eyebrow">Uma lembrança só nossa</p><h2 id="titulo-formulario">Nova recordação</h2></div>
+        </div>
+        <input id="recordacao-id" name="id" type="hidden">
+        <div class="campos-recordacao">
+          <label for="recordacao-titulo">Título</label>
+          <input id="recordacao-titulo" class="campo-romantico" name="titulo" type="text" maxlength="120" required>
+          <label for="recordacao-data">Data</label>
+          <input id="recordacao-data" class="campo-romantico" name="data" type="date" required>
+          <label for="recordacao-estilo">Estilo desta recordação</label>
+          <select id="recordacao-estilo" class="campo-romantico" name="estilo">
+            <option value="campo-flores">Campo e flores</option>
+            <option value="primeiro-date">Primeiro date — luzes quentes</option>
+            <option value="pedido">Rosa e dourado</option>
+            <option value="encontro">Encontro inesperado</option>
+            <option value="noite">Noite de velas</option>
+            <option value="simples">Simples</option>
+          </select>
+          <label for="recordacao-descricao">Descrição (opcional)</label>
+          <textarea id="recordacao-descricao" class="campo-romantico" name="descricao" rows="4" maxlength="3000"></textarea>
+          <label for="recordacao-imagem">Fotografia (opcional)</label>
+          <input id="recordacao-imagem" class="campo-romantico" name="imagem" type="file" accept="image/jpeg,image/png,image/webp">
+          <progress id="progresso-imagem" max="100" value="0" hidden aria-label="Progresso do envio da fotografia"></progress>
+        </div>
+        <div class="acoes-formulario">
+          <button class="botao-romantico botao-principal" type="submit"><span aria-hidden="true">☯</span> Guardar</button>
+          <button id="cancelar-formulario" class="botao-romantico botao-secundario" type="button">Cancelar</button>
+        </div>
+        <p id="mensagem-formulario" class="mensagem-pagina" role="status" aria-live="polite"></p>
+      </form>
+
+      <p id="mensagem-recordacoes" class="mensagem-pagina" role="status" aria-live="polite"></p>
+      <section aria-labelledby="lista-titulo">
+        <h2 id="lista-titulo" class="titulo-lista-recordacoes">Os nossos momentos <span aria-hidden="true">☯</span></h2>
+        <div id="lista-recordacoes" class="grelha-recordacoes" aria-live="polite"></div>
+      </section>
+    </main>
+    <div id="app-footer"></div>
+  </body>
 </html>

@@ -1,10 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Substitua pelos UIDs dos dois utilizadores em Authentication.
+    // Acesso limitado aos dois membros do casal.
     function uidAutorizado() {
       return request.auth != null
-        && request.auth.uid in ['SUBSTITUIR_UID_ELE', 'SUBSTITUIR_UID_ELA'];
+        && request.auth.uid in ['2Y0RmM2bcofafBOa4WuZsDEKnnI2', 'e7PtK9dgKIhYwkrFClAdTRxnypY2'];
     }
 
     match /{documento=**} {

@@ -1,5 +1,6 @@
 import { iniciarPaginaProtegida } from "./app-shell.js";
 import { uploadImagem, urlImagemCloudinary } from "./cloudinary.js";
+import { mostrarToast } from "./toast.js";
 import {
   addDoc,
   collection,
@@ -140,22 +141,6 @@ async function verificarMarcoFotografias(total) {
   });
 
   if (mostrar) mostrarToast(`Já temos ${total} fotos!`);
-}
-
-function mostrarToast(texto) {
-  const toast = document.createElement("div");
-  toast.className = "toast-message";
-  toast.setAttribute("role", "status");
-  toast.innerHTML = `
-    <svg class="yin-yang-logo" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="48" fill="currentColor"/>
-      <path d="M50 2a24 24 0 0 1 0 48 24 24 0 0 0 0 48 48 48 0 0 1 0-96Z" fill="var(--logo-cutout, #fffdf8)"/>
-      <circle cx="50" cy="26" r="6" fill="currentColor"/>
-      <circle cx="50" cy="74" r="6" fill="var(--logo-cutout, #fffdf8)"/>
-    </svg>
-    <span>${escaparHtml(texto)}</span>`;
-  document.body.append(toast);
-  window.setTimeout(() => toast.remove(), 5000);
 }
 
 async function guardarMetadados(evento) {

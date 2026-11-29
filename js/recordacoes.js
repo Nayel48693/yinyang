@@ -1,3 +1,301 @@
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { iniciarPaginaProtegida } from "./app-shell.js";
+import { db } from "./firebase.js";
+import { uploadImagem, urlImagemCloudinary } from "./cloudinary.js";
+import { lerDataLocal, textoContagemDias } from "./recordacoes-datas.js";
+import { mostrarToast } from "./toast.js";
 
-iniciarPaginaProtegida();
+const coleccaoRecordacoes = collection(db, "recordacoes");
+const listaRecordacoes = document.querySelector("#lista-recordacoes");
+const formulario = document.querySelector("#form-recordacao");
+const botaoIniciais = document.querySelector("#criar-iniciais");
+const botaoMostrarFormulario = document.querySelector("#mostrar-formulario");
+const campoFiltro = document.querySelector("#filtro-recordacoes");
+const mensagemPagina = document.querySelector("#mensagem-recordacoes");
+const mensagemFormulario = document.querySelector("#mensagem-formulario");
+const progressoImagem = document.querySelector("#progresso-imagem");
+const formatoData = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric" });
+const estilosPermitidos = new Set(["campo-flores", "primeiro-date", "pedido", "encontro", "noite", "simples"]);
+const recordacoesIniciais = [
+  { id: "27-de-maio", titulo: "Um dia especial", data: "2026-05-27", estilo: "campo-flores", descricao: "" },
+  { id: "primeiro-date", titulo: "O nosso primeiro date", data: "2026-07-20", estilo: "primeiro-date", descricao: "" },
+  { id: "pedido-de-namoro", titulo: "O pedido de namoro", data: "2026-09-11", estilo: "pedido", descricao: "" },
+  { id: "um-dia-so-nosso", titulo: "Um dia só nosso", data: "2026-11-13", estilo: "noite", descricao: "" },
+  {
+    id: "encontro-inesperado",
+    titulo: "O encontro inesperado",
+    data: "2026-11-24",
+    estilo: "encontro",
+    descricao: "O dia em que ela foi numa visita de estudo perto do meu trabalho e nos encontrámos sem planear."
+  }
+];
+let utilizadorActual = null;
+let recordacoesActuales = [];
+
+function normalizarTexto(texto) {
+  return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-PT");
+}
+
+function criarElemento(tag, classe, texto) {
+  const elemento = document.createElement(tag);
+  if (classe) elemento.className = classe;
+  if (texto !== undefined) elemento.textContent = texto;
+  return elemento;
+}
+
+function mostrarMensagem(texto, erro = false, alvo = mensagemPagina) {
+  alvo.textContent = texto;
+  alvo.classList.toggle("mensagem-erro", erro);
+}
+
+function urlCloudinarySegura(valor) {
+  try {
+    const url = new URL(valor);
+    return url.protocol === "https:" && url.hostname === "res.cloudinary.com" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function mostrarFormulario(registo = null) {
+  formulario.hidden = false;
+  botaoMostrarFormulario.setAttribute("aria-expanded", "true");
+  document.querySelector("#titulo-formulario").textContent = registo ? "Editar recordação" : "Nova recordação";
+  document.querySelector("#recordacao-id").value = registo?.id || "";
+  document.querySelector("#recordacao-titulo").value = registo?.titulo || "";
+  document.querySelector("#recordacao-data").value = registo?.data || "";
+  document.querySelector("#recordacao-estilo").value = estilosPermitidos.has(registo?.estilo) ? registo.estilo : "campo-flores";
+  document.querySelector("#recordacao-descricao").value = registo?.descricao || "";
+  document.querySelector("#recordacao-imagem").value = "";
+  mensagemFormulario.textContent = "";
+  formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function esconderFormulario() {
+  formulario.reset();
+  formulario.hidden = true;
+  botaoMostrarFormulario.setAttribute("aria-expanded", "false");
+  progressoImagem.hidden = true;
+  progressoImagem.value = 0;
+}
+
+function criarCartao(recordacao) {
+  const artigo = criarElemento("article", "cartao-recordacao");
+  artigo.dataset.estiloRecordacao = estilosPermitidos.has(recordacao.estilo) ? recordacao.estilo : "campo-flores";
+
+  const cabecalho = criarElemento("div", "cartao-recordacao-cabecalho");
+  cabecalho.append(criarElemento("span", "yin-bullet", "☯"));
+  const titulo = criarElemento("h3", "cartao-recordacao-titulo", recordacao.titulo || "Uma recordação nossa");
+  cabecalho.append(titulo);
+  artigo.append(cabecalho);
+
+  const data = lerDataLocal(recordacao.data);
+  const dataElemento = criarElemento("time", "cartao-recordacao-data", data ? formatoData.format(data) : "Data por confirmar");
+  if (data) dataElemento.dateTime = recordacao.data;
+  artigo.append(dataElemento);
+
+  const dias = criarElemento("p", "cartao-recordacao-dias", data ? textoContagemDias(data) : "O nosso dia especial");
+  dias.dataset.contagemData = recordacao.data || "";
+  artigo.append(dias);
+
+  if (recordacao.descricao) {
+    artigo.append(criarElemento("p", "cartao-recordacao-descricao", recordacao.descricao));
+  }
+
+  const imagemUrl = urlCloudinarySegura(recordacao.imagemUrl);
+  if (imagemUrl) {
+    const imagem = document.createElement("img");
+    imagem.className = "cartao-recordacao-imagem";
+    imagem.src = urlImagemCloudinary(imagemUrl, "w_600,h_360,c_fill,q_auto,f_auto");
+    imagem.alt = recordacao.titulo ? `Fotografia: ${recordacao.titulo}` : "Fotografia da recordação";
+    imagem.loading = "lazy";
+    artigo.append(imagem);
+  }
+
+  const acoes = criarElemento("div", "cartao-recordacao-acoes");
+  const abrir = document.createElement("a");
+  abrir.className = "botao-romantico botao-principal";
+  abrir.href = `./recordacao.html?id=${encodeURIComponent(recordacao.id)}`;
+  abrir.append(document.createTextNode("Ver memória "));
+  const simbolo = criarElemento("span", "yin-bullet", "☯");
+  simbolo.setAttribute("aria-hidden", "true");
+  abrir.append(simbolo);
+  acoes.append(abrir);
+
+  const editar = criarElemento("button", "botao-romantico botao-secundario", "Editar");
+  editar.type = "button";
+  editar.addEventListener("click", () => mostrarFormulario(recordacao));
+  acoes.append(editar);
+
+  const apagar = criarElemento("button", "botao-romantico botao-apagar", "Apagar");
+  apagar.type = "button";
+  apagar.addEventListener("click", () => apagarRecordacao(recordacao, apagar));
+  acoes.append(apagar);
+  artigo.append(acoes);
+  return artigo;
+}
+
+function renderizarRecordacoes() {
+  const consulta = normalizarTexto(campoFiltro.value.trim());
+  const filtradas = recordacoesActuales.filter((recordacao) =>
+    normalizarTexto(`${recordacao.titulo} ${recordacao.descricao}`).includes(consulta)
+  );
+  listaRecordacoes.replaceChildren();
+
+  if (filtradas.length === 0) {
+    listaRecordacoes.append(criarElemento("p", "estado-vazio-recordacoes",
+      recordacoesActuales.length ? "Não encontrámos recordações com essa pesquisa, meu amor." : "Ainda não guardámos momentos. Este cantinho está à espera da nossa primeira memória."));
+    return;
+  }
+
+  for (const recordacao of filtradas) listaRecordacoes.append(criarCartao(recordacao));
+}
+
+async function criarRecordacoesIniciais() {
+  botaoIniciais.disabled = true;
+  botaoIniciais.classList.add("is-loading");
+  mostrarMensagem("A preparar as nossas memórias…");
+  try {
+    await runTransaction(db, async (transaccao) => {
+      const documentos = await Promise.all(recordacoesIniciais.map((recordacao) =>
+        transaccao.get(doc(db, "recordacoes", recordacao.id))
+      ));
+      recordacoesIniciais.forEach((recordacao, indice) => {
+        if (documentos[indice].exists()) return;
+        transaccao.set(doc(db, "recordacoes", recordacao.id), {
+          titulo: recordacao.titulo,
+          data: recordacao.data,
+          descricao: recordacao.descricao,
+          estilo: recordacao.estilo,
+          imagemUrl: "",
+          criadoPor: utilizadorActual.uid,
+          criadoEm: serverTimestamp()
+        });
+      });
+    });
+    mostrarMensagem("As nossas recordações já estão guardadas.");
+    mostrarToast("As nossas primeiras memórias estão no seu lugar ☯");
+  } catch (erro) {
+    console.error("Não foi possível criar as recordações iniciais.", erro);
+    mostrarMensagem("Não foi possível criar as recordações. Verifica a ligação e as regras do Firestore.", true);
+  } finally {
+    botaoIniciais.disabled = false;
+    botaoIniciais.classList.remove("is-loading");
+  }
+}
+
+async function guardarRecordacao(evento) {
+  evento.preventDefault();
+  const botao = formulario.querySelector("button[type='submit']");
+  const dados = new FormData(formulario);
+  const id = String(dados.get("id") || "");
+  const titulo = String(dados.get("titulo") || "").trim();
+  const data = String(dados.get("data") || "");
+  const descricao = String(dados.get("descricao") || "").trim();
+  const estilo = String(dados.get("estilo") || "");
+  const ficheiro = dados.get("imagem");
+
+  if (!titulo || !lerDataLocal(data) || !estilosPermitidos.has(estilo)) {
+    mostrarMensagem("Preenche um título, uma data válida e escolhe um estilo.", true, mensagemFormulario);
+    return;
+  }
+
+  botao.disabled = true;
+  botao.classList.add("is-loading");
+  formulario.classList.add("is-loading");
+  mostrarMensagem("A guardar esta memória…", false, mensagemFormulario);
+  try {
+    const actual = recordacoesActuales.find((recordacao) => recordacao.id === id);
+    let imagemUrl = actual?.imagemUrl || "";
+    if (ficheiro instanceof File && ficheiro.size > 0) {
+      progressoImagem.hidden = false;
+      const imagem = await uploadImagem(ficheiro, (percentagem) => {
+        progressoImagem.value = percentagem;
+        mostrarMensagem(`A enviar a fotografia… ${percentagem}%`, false, mensagemFormulario);
+      });
+      imagemUrl = imagem.url;
+    }
+
+    const campos = { titulo, data, descricao, estilo, imagemUrl };
+    if (id) {
+      await updateDoc(doc(db, "recordacoes", id), campos);
+    } else {
+      await addDoc(coleccaoRecordacoes, {
+        ...campos,
+        criadoPor: utilizadorActual.uid,
+        criadoEm: serverTimestamp()
+      });
+    }
+    mostrarMensagem("A nossa memória ficou guardada.");
+    esconderFormulario();
+    mostrarToast("Uma memória mais para o nosso cantinho ☯");
+  } catch (erro) {
+    console.error("Não foi possível guardar a recordação.", erro);
+    mostrarMensagem(erro.message || "Não foi possível guardar. Tenta novamente.", true, mensagemFormulario);
+  } finally {
+    botao.disabled = false;
+    botao.classList.remove("is-loading");
+    formulario.classList.remove("is-loading");
+  }
+}
+
+async function apagarRecordacao(recordacao, botao) {
+  if (!window.confirm(`Apagar a recordação «${recordacao.titulo}»? Esta acção não pode ser desfeita.`)) return;
+  botao.disabled = true;
+  botao.classList.add("is-loading");
+  try {
+    await deleteDoc(doc(db, "recordacoes", recordacao.id));
+    mostrarMensagem("A recordação foi removida.");
+  } catch (erro) {
+    console.error("Não foi possível apagar a recordação.", erro);
+    mostrarMensagem("Não foi possível apagar esta recordação. Tenta novamente.", true);
+  } finally {
+    botao.disabled = false;
+    botao.classList.remove("is-loading");
+  }
+}
+
+async function iniciarPagina() {
+  utilizadorActual = await iniciarPaginaProtegida();
+  if (!utilizadorActual) return;
+
+  const parametros = new URLSearchParams(window.location.search);
+  campoFiltro.value = parametros.get("q") || "";
+  campoFiltro.addEventListener("input", renderizarRecordacoes);
+  botaoMostrarFormulario.addEventListener("click", () => {
+    if (formulario.hidden) mostrarFormulario();
+    else esconderFormulario();
+  });
+  document.querySelector("#cancelar-formulario").addEventListener("click", esconderFormulario);
+  formulario.addEventListener("submit", guardarRecordacao);
+  botaoIniciais.addEventListener("click", criarRecordacoesIniciais);
+
+  onSnapshot(coleccaoRecordacoes, (snapshot) => {
+    recordacoesActuales = snapshot.docs
+      .map((documento) => ({ id: documento.id, ...documento.data() }))
+      .sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+    botaoIniciais.hidden = !snapshot.empty;
+    renderizarRecordacoes();
+  }, (erro) => {
+    console.error("Não foi possível carregar as recordações.", erro);
+    mostrarMensagem("Não foi possível carregar as nossas memórias. Verifica as regras do Firestore.", true);
+  });
+
+  window.setInterval(() => {
+    for (const elemento of listaRecordacoes.querySelectorAll("[data-contagem-data]")) {
+      const data = lerDataLocal(elemento.dataset.contagemData);
+      if (data) elemento.textContent = textoContagemDias(data);
+    }
+  }, 1000);
+}
+
+iniciarPagina();

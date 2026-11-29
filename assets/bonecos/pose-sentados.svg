@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 250" role="img" aria-labelledby="titulo">
+  <title id="titulo">Os dois sentados lado a lado</title>
+  <path d="M126 192h208" fill="none" stroke="var(--cor-borda)" stroke-linecap="round" stroke-width="12"/>
+  <g fill="none" stroke="var(--cor-realce)" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M144 133 182 158 225 160m172-27-38 25-125 2"/>
+    <path d="m190 183 3 35h-30m79-35-3 35h-27m48-35-3 35h-27m78-35 3 35h30"/>
+  </g>
+  <path d="m184 125 33 4v61h-56v-53q0-12 23-12m92 0-33 4v61h56v-53q0-12-23-12" fill="var(--cor-realce)"/>
+  <g fill="var(--pele-ele)" stroke="var(--cor-texto)" stroke-width="3"><circle cx="142" cy="85" r="32"/></g>
+  <g fill="var(--pele-ela)" stroke="var(--cor-texto)" stroke-width="3"><circle cx="318" cy="85" r="32"/></g>
+  <g fill="var(--cor-texto)"><circle cx="132" cy="82" r="2.7"/><circle cx="151" cy="82" r="2.7"/><circle cx="308" cy="82" r="2.7"/><circle cx="327" cy="82" r="2.7"/></g>
+  <g fill="none" stroke="var(--cor-texto)" stroke-linecap="round" stroke-width="2.5"><path d="M134 95q8 8 16 0m150 0q8 8 16 0"/></g>
+  <g fill="var(--cor-bochecha)" opacity=".75"><ellipse cx="123" cy="91" rx="6" ry="3"/><ellipse cx="160" cy="91" rx="6" ry="3"/><ellipse cx="299" cy="91" rx="6" ry="3"/><ellipse cx="336" cy="91" rx="6" ry="3"/></g>
+</svg>

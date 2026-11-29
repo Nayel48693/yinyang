@@ -4,11 +4,13 @@ import {
   getDoc,
   onSnapshot,
   query,
+  setDoc,
   where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { db } from "./firebase.js";
 import { terminarSessao } from "./auth.js";
 import { definirPreferenciaTema, iniciarTemas, obterPreferenciaTema } from "./tema.js";
+import { perfilPadrao } from "./casal.js";
 
 const PAGINAS = [
   ["Início", "index.html"],
@@ -36,7 +38,7 @@ const OPCOES_TEMA = [
   ["aniversario", "Aniversário"]
 ];
 
-function escapeHtml(valor) {
+function escaparHtml(valor) {
   return String(valor).replace(/[&<>"']/g, (caracter) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[caracter]);
@@ -49,13 +51,17 @@ export async function montarNavbar(utilizador) {
   if (!navRoot) return;
 
   const actual = window.location.pathname.split("/").pop() || "index.html";
-  let nome = utilizador.displayName || "O nosso espaço";
-  try {
-    const perfilSnapshot = await getDoc(doc(db, "users", utilizador.uid));
-    if (perfilSnapshot.exists() && perfilSnapshot.data().nome) nome = perfilSnapshot.data().nome;
-  } catch (error) {
-    console.error("Não foi possível carregar o perfil do utilizador.", error);
-  }
+  const perfilRef = doc(db, "users", utilizador.uid);
+  const valoresBase = perfilPadrao(utilizador.uid);
+  const perfilSnapshot = await getDoc(perfilRef);
+  const perfilActual = perfilSnapshot.exists() ? perfilSnapshot.data() : {};
+  const perfil = {
+    nome: perfilActual.nome || utilizador.displayName || valoresBase.nome,
+    cor: perfilActual.cor || valoresBase.cor,
+    papel: perfilActual.papel || valoresBase.papel
+  };
+  await setDoc(perfilRef, perfil, { merge: true });
+  const nome = perfil.nome;
 
   navRoot.innerHTML = `
     <header class="site-header">
@@ -81,7 +87,7 @@ export async function montarNavbar(utilizador) {
             ${OPCOES_TEMA.map(([valor, texto]) => `<option value="${valor}">${texto}</option>`).join("")}
           </select>
           <label class="auto-theme"><input id="auto-theme" type="checkbox"> Automático</label>
-          <span class="user-greeting">${escapeHtml(nome)}</span>
+          <span class="user-greeting">${escaparHtml(nome)}</span>
           <button class="logout-button" type="button">Sair</button>
         </div>
       </div>

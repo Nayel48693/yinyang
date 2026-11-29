@@ -1,0 +1,89 @@
+.recordacoes-intro { max-width: 760px; margin: 0 auto 2rem; text-align: center; }
+.recordacoes-intro > p:not(.eyebrow) { max-width: 620px; margin: .5rem auto; color: var(--cor-texto-suave); }
+.romantic-divider { display: flex; max-width: 190px; align-items: center; gap: .75rem; margin: 1.25rem auto; color: var(--cor-realce); }
+.romantic-divider span { font-size: 1.25rem; animation: yin-pulse 3.2s ease-in-out infinite; }
+.romantic-divider i { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--cor-bochecha), var(--cor-realce), transparent); }
+.recordacoes-ferramentas { display: grid; gap: .75rem; margin: 1.5rem 0; }
+.botao-romantico { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: .5rem; padding: .65rem .95rem; border: 1px solid var(--cor-borda); border-radius: 999px; cursor: pointer; font-weight: 700; text-align: center; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+.botao-romantico:hover { transform: translateY(-1px); box-shadow: 0 5px 16px color-mix(in srgb, var(--cor-realce) 17%, transparent); }
+.botao-romantico:disabled { cursor: wait; opacity: .7; }
+.botao-romantico.is-loading::before { content: "☯"; animation: yin-roda 1s linear infinite; }
+.botao-romantico.is-loading > span[aria-hidden="true"] { display: none; }
+.botao-principal { border-color: var(--cor-realce); background: var(--cor-realce); color: var(--cor-superficie); }
+.botao-secundario { background: var(--cor-superficie); color: var(--cor-realce); }
+.botao-apagar { background: var(--cor-superficie); color: var(--cor-erro); }
+.campo-romantico { width: 100%; min-width: 0; min-height: 44px; padding: .7rem .8rem; border: 1px solid var(--cor-borda); border-radius: .75rem; background: var(--cor-input); color: var(--cor-texto); }
+textarea.campo-romantico { min-height: 7rem; resize: vertical; }
+.form-recordacao { margin: 1.5rem 0 2rem; padding: clamp(1rem, 4vw, 1.6rem); border: 1px solid var(--cor-borda); border-radius: 1.25rem; background: color-mix(in srgb, var(--cor-bochecha) 8%, var(--cor-superficie)); }
+.form-recordacao[hidden] { display: none; }
+.form-recordacao-cabecalho { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+.form-recordacao-cabecalho h2 { margin: 0; font-size: 1.55rem; }
+.form-recordacao-cabecalho .eyebrow { margin-bottom: .15rem; }
+.yin-spinner { display: inline-grid; flex: 0 0 auto; width: 2rem; height: 2rem; place-items: center; color: var(--cor-realce); font-size: 1.7rem; }
+.is-loading .yin-spinner, .yin-spinner.is-spinning { animation: yin-roda 1.2s linear infinite; }
+.campos-recordacao { display: grid; gap: .55rem; }
+.campos-recordacao label, .form-recordacao > label { margin-top: .5rem; color: var(--cor-texto); font-size: .9rem; font-weight: 700; }
+.acoes-formulario { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+.mensagem-pagina { min-height: 1.4rem; margin: .5rem 0; color: var(--cor-texto-suave); }
+.mensagem-pagina.mensagem-erro { color: var(--cor-erro); }
+.titulo-lista-recordacoes { margin: 2rem 0 1rem; color: var(--cor-texto); font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.titulo-lista-recordacoes span, .yin-bullet { color: var(--cor-realce); }
+.grelha-recordacoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.cartao-recordacao { position: relative; overflow: hidden; padding: 1.1rem; border: 1px solid var(--cor-borda); border-radius: 1.1rem; background: var(--cor-superficie); box-shadow: 0 8px 26px color-mix(in srgb, var(--cor-texto) 5%, transparent); }
+.cartao-recordacao::after { position: absolute; top: -.5rem; right: .8rem; color: var(--cor-bochecha); content: "✿"; font-size: 2rem; opacity: .55; pointer-events: none; }
+.cartao-recordacao[data-estilo-recordacao="primeiro-date"] { background: linear-gradient(155deg, color-mix(in srgb, var(--cor-bochecha) 18%, var(--cor-superficie)), var(--cor-superficie) 70%); }
+.cartao-recordacao[data-estilo-recordacao="pedido"] { background: linear-gradient(145deg, color-mix(in srgb, var(--cor-bochecha) 22%, var(--cor-superficie)), color-mix(in srgb, var(--cor-realce) 9%, var(--cor-superficie))); }
+.cartao-recordacao[data-estilo-recordacao="noite"] { background: linear-gradient(145deg, color-mix(in srgb, var(--cor-realce) 18%, var(--cor-superficie)), var(--cor-superficie) 78%); }
+.cartao-recordacao-cabecalho { display: flex; align-items: flex-start; gap: .55rem; }
+.cartao-recordacao-titulo { margin: 0; padding-right: 1.6rem; color: var(--cor-texto); font-size: 1.45rem; line-height: 1.3; }
+.yin-bullet { flex: 0 0 auto; font-size: 1.15rem; }
+.cartao-recordacao-data { display: block; margin-top: .4rem; color: var(--cor-texto-suave); font-size: .82rem; }
+.cartao-recordacao-dias { margin: .45rem 0; color: var(--cor-realce); font-family: "Kalam", cursive; font-size: 1.12rem; font-weight: 700; }
+.cartao-recordacao-descricao { margin: .5rem 0; color: var(--cor-texto-suave); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cartao-recordacao-imagem { display: block; width: 100%; max-height: 240px; margin: .7rem 0; border-radius: .75rem; background: var(--cor-borda); object-fit: cover; }
+.cartao-recordacao-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.cartao-recordacao-acoes .botao-romantico { flex: 1 1 auto; min-height: 40px; padding: .5rem .7rem; font-size: .82rem; }
+.estado-vazio-recordacoes { grid-column: 1 / -1; padding: 1.5rem; border: 1px dashed var(--cor-borda); border-radius: 1rem; background: var(--cor-superficie); color: var(--cor-texto-suave); text-align: center; }
+.voltar-recordacoes { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1rem; color: var(--cor-realce); font-weight: 700; text-decoration: none; }
+.recordacao-detalhe { --cor-fundo-recordacao: var(--cor-superficie); --cor-destaque-recordacao: var(--cor-realce); position: relative; overflow: hidden; padding: clamp(1rem, 5vw, 2.5rem); border: 1px solid var(--cor-borda); border-radius: 1.6rem; background-color: var(--cor-fundo-recordacao); background-image: linear-gradient(to top, color-mix(in srgb, var(--cor-realce) 12%, transparent), transparent 4rem); box-shadow: 0 16px 46px color-mix(in srgb, var(--cor-texto) 7%, transparent); }
+.recordacao-detalhe[hidden] { display: none; }
+.recordacao-detalhe::before, .recordacao-detalhe::after { position: absolute; z-index: 0; color: var(--cor-bochecha); opacity: .24; pointer-events: none; }
+.recordacao-detalhe::before { top: .15rem; right: .8rem; content: "✿"; font-size: clamp(3rem, 12vw, 7rem); }
+.recordacao-detalhe::after { bottom: 1rem; left: .5rem; content: "☯"; font-size: 2rem; }
+.recordacao-detalhe > * { position: relative; z-index: 1; }
+.recordacao-detalhe[data-estilo-recordacao="campo-flores"] { --cor-fundo-recordacao: color-mix(in srgb, var(--cor-bochecha) 8%, var(--cor-superficie)); }
+.recordacao-detalhe[data-estilo-recordacao="primeiro-date"] { --cor-fundo-recordacao: color-mix(in srgb, var(--cor-bochecha) 18%, var(--cor-superficie)); --cor-destaque-recordacao: var(--cor-realce); font-family: "Kalam", cursive; }
+.recordacao-detalhe[data-estilo-recordacao="pedido"] { --cor-fundo-recordacao: color-mix(in srgb, var(--cor-bochecha) 24%, var(--cor-superficie)); --cor-destaque-recordacao: var(--cor-dourado); }
+.recordacao-detalhe[data-estilo-recordacao="encontro"] { --cor-fundo-recordacao: color-mix(in srgb, var(--cor-realce) 12%, var(--cor-superficie)); --cor-destaque-recordacao: var(--cor-realce); }
+.recordacao-detalhe[data-estilo-recordacao="noite"] { --cor-fundo-recordacao: color-mix(in srgb, var(--cor-realce) 18%, var(--cor-superficie)); --cor-destaque-recordacao: var(--cor-bochecha); }
+.recordacao-detalhe[data-estilo-recordacao="simples"] { --cor-fundo-recordacao: var(--cor-superficie); }
+.detalhe-recordacao-topo { max-width: 760px; margin: 0 auto 2rem; text-align: center; }
+.detalhe-recordacao-topo h1 { margin: .35rem 0; color: var(--cor-destaque-recordacao); font-size: clamp(2.4rem, 8vw, 4.5rem); }
+.data-recordacao { display: block; color: var(--cor-texto-suave); font-size: .9rem; }
+.descricao-recordacao { max-width: 640px; margin: .7rem auto; color: var(--cor-texto); font-family: "Kalam", cursive; font-size: 1.14rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.imagem-recordacao { display: block; width: min(100%, 740px); max-height: 480px; margin: 1.25rem auto; border: 1px solid var(--cor-borda); border-radius: 1rem; background: var(--cor-superficie); object-fit: cover; }
+.imagem-recordacao[hidden] { display: none; }
+.tempo-recordacao { padding: 1.25rem; border: 1px solid var(--cor-borda); border-radius: 1.2rem; background: color-mix(in srgb, var(--cor-superficie) 82%, transparent); text-align: center; }
+.tempo-recordacao h2 { margin: 0; color: var(--cor-texto); font-size: 1.55rem; }
+.contagem-recordacao { margin: .6rem 0 1rem; color: var(--cor-destaque-recordacao); font-family: "Kalam", cursive; font-size: clamp(1.3rem, 5vw, 2rem); font-weight: 700; }
+.decomposicao-recordacao { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+.unidade-tempo-recordacao { display: grid; gap: .12rem; padding: .7rem .3rem; border-radius: .75rem; background: color-mix(in srgb, var(--cor-destaque-recordacao) 10%, var(--cor-superficie)); }
+.unidade-tempo-recordacao strong { color: var(--cor-destaque-recordacao); font-size: clamp(1.15rem, 4vw, 1.65rem); font-variant-numeric: tabular-nums; }
+.unidade-tempo-recordacao span { color: var(--cor-texto-suave); font-size: .75rem; }
+.detalhe-recordacao-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin: 1.2rem 0; }
+.detalhe-recordacao-acoes .botao-romantico { min-width: 130px; }
+.form-recordacao > label { display: block; }
+.form-recordacao > .campo-romantico { margin: .3rem 0; }
+
+@keyframes yin-roda { to { transform: rotate(360deg); } }
+@keyframes yin-pulse { 50% { transform: scale(1.16); opacity: .72; } }
+
+@media (min-width: 620px) {
+  .recordacoes-ferramentas { grid-template-columns: auto auto minmax(180px, 1fr); align-items: center; }
+  .grelha-recordacoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decomposicao-recordacao { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (min-width: 980px) {
+  .grelha-recordacoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -1,5 +1,5 @@
-export const CLOUD_NAME = "SEU_CLOUD_NAME";
-export const UPLOAD_PRESET = "SEU_UPLOAD_PRESET";
+export const CLOUD_NAME = "vwlu9kjl";
+export const UPLOAD_PRESET = "yinyang";
 
 const TAMANHO_MAXIMO = 1920;
 const QUALIDADE = 0.8;

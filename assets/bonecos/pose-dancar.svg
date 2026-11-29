@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 250" role="img" aria-labelledby="titulo">
+  <title id="titulo">Os dois a dançar</title>
+  <g fill="none" stroke="var(--cor-realce)" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M144 117 183 139 225 117m91 0-39 22-42-22"/>
+    <path d="m189 174-25 43m90-43 25 43M198 115l-36-20m100 20 36-20"/>
+    <path d="m157 95-8-12m-1 16-14-5m13 13-13 3m183-15 8-12m1 16 14-5m-13 13 13 3"/>
+  </g>
+  <path d="m184 107 33 4-5 67-56-4 4-58q1-12 24-9m92 0-33 4 5 67 56-4-4-58q-1-12-24-9" fill="var(--cor-realce)"/>
+  <g fill="var(--pele-ele)" stroke="var(--cor-texto)" stroke-width="3"><circle cx="142" cy="69" r="32"/></g>
+  <g fill="var(--pele-ela)" stroke="var(--cor-texto)" stroke-width="3"><circle cx="318" cy="69" r="32"/></g>
+  <g fill="var(--cor-texto)"><circle cx="132" cy="66" r="2.7"/><circle cx="151" cy="66" r="2.7"/><circle cx="308" cy="66" r="2.7"/><circle cx="327" cy="66" r="2.7"/></g>
+  <g fill="none" stroke="var(--cor-texto)" stroke-linecap="round" stroke-width="2.5"><path d="M134 79q8 8 16 0m150 0q8 8 16 0"/></g>
+  <g fill="var(--cor-bochecha)" opacity=".75"><ellipse cx="123" cy="75" rx="6" ry="3"/><ellipse cx="160" cy="75" rx="6" ry="3"/><ellipse cx="299" cy="75" rx="6" ry="3"/><ellipse cx="336" cy="75" rx="6" ry="3"/></g>
+  <path d="M223 31 228 42 239 45 228 50 224 61 219 50 208 46 219 42Z" fill="var(--cor-realce)"/>
+  <path d="m250 78 4 8 8 3-8 4-4 8-4-8-8-4 8-3Z" fill="var(--cor-borda)"/>
+</svg>
