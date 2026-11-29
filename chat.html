@@ -4,19 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f5f0e5">
+    <link rel="manifest" href="./manifest.webmanifest">
     <title>Conversa — Yin Yang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/temas.css">
     <link rel="stylesheet" href="./css/componentes.css">
     <link rel="stylesheet" href="./css/chat.css">
+    <link rel="stylesheet" href="./css/futurista.css">
     <script type="module" src="./js/chat.js"></script>
   </head>
   <body class="chat-route">
     <div id="app-navbar"></div>
     <main class="page-content chat-page">
+      <section id="chat-debug" class="chat-debug" aria-label="Diagnóstico do chat" hidden>
+        <h2>Diagnóstico do chat</h2>
+        <pre id="chat-debug-dados"></pre>
+      </section>
       <section class="chat-shell" aria-label="Conversa do casal">
         <div id="chat-fundo" class="chat-wallpaper" aria-hidden="true"></div>
 
@@ -150,6 +156,7 @@
             <div class="chat-compose-meta">
               <span id="contador-caracteres" class="contador-caracteres">0/1000</span>
               <span id="estado-envio-normal" class="estado-envio" role="status" aria-live="polite"></span>
+              <button id="tentar-envio-normal" class="chat-retry-button" type="button" hidden>Tentar de novo</button>
             </div>
           </form>
         </section>
@@ -171,6 +178,7 @@
             <div class="emoji-compose-footer">
               <p id="validacao-emojis" class="chat-validation" role="status" aria-live="polite"></p>
               <span id="estado-envio-emojis" class="estado-envio" role="status" aria-live="polite"></span>
+              <button id="tentar-envio-emojis" class="chat-retry-button" type="button" hidden>Tentar de novo</button>
               <button id="enviar-emojis" class="chat-send-button" type="submit" aria-label="Enviar emojis">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M3 11.2 21 3l-5.8 18-3.1-7.1L3 11.2Z" fill="currentColor"/>

@@ -1,0 +1,16 @@
+{
+  "name": "Yin Yang",
+  "short_name": "Yin Yang",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#f5f0e5",
+  "background_color": "#f5f0e5",
+  "icons": [
+    {
+      "src": "./assets/icone-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

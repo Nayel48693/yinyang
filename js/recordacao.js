@@ -69,7 +69,9 @@ function renderizarContagem() {
     const unidade = repeticao === "mensal"
       ? (ocorrencia.numero === 1 ? "mês" : "meses")
       : (ocorrencia.numero === 1 ? "ano" : "anos");
-    const marco = ocorrencia.numero > 0 ? ` · faz ${ocorrencia.numero} ${unidade}` : "";
+    const marco = recordacaoActual.mostrarNumero === true && ocorrencia.numero > 0
+      ? ` · faz ${ocorrencia.numero} ${unidade}`
+      : "";
     document.querySelector("#proxima-ocorrencia-titulo").textContent = `${countdown}${marco}`;
     const dataProxima = document.querySelector("#proxima-ocorrencia-data");
     dataProxima.dateTime = dataParaCampo(ocorrencia.data);
@@ -96,6 +98,7 @@ function actualizarFormulario(recordacao) {
   document.querySelector("#editar-data").value = recordacao.data || "";
   document.querySelector("#editar-repeticao").value = repeticoesPermitidas.has(recordacao.repeticao) ? recordacao.repeticao : "anual";
   document.querySelector("#editar-uso-inicio").value = usosInicioPermitidos.has(recordacao.usoInicio) ? recordacao.usoInicio : "";
+  document.querySelector("#editar-mostrar-numero").checked = recordacao.mostrarNumero === true;
   document.querySelector("#editar-estilo").value = estilosPermitidos.has(recordacao.estilo) ? recordacao.estilo : "campo-flores";
   document.querySelector("#editar-descricao").value = recordacao.descricao || "";
   document.querySelector("#editar-imagem").value = "";
@@ -149,6 +152,7 @@ async function guardarEdicao(evento) {
   const estilo = String(dados.get("estilo") || "");
   const repeticao = String(dados.get("repeticao") || "");
   const usoInicio = String(dados.get("usoInicio") || "");
+  const mostrarNumero = dados.get("mostrarNumero") === "on";
   const ficheiro = dados.get("imagem");
   const estado = document.querySelector("#mensagem-edicao");
 
@@ -181,7 +185,8 @@ async function guardarEdicao(evento) {
       estilo,
       imagemUrl,
       repeticao,
-      usoInicio
+      usoInicio,
+      mostrarNumero
     }, utilizadorActual.uid);
     mostrarMensagem("A memória foi actualizada.");
     formulario.hidden = true;

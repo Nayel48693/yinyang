@@ -12,7 +12,7 @@ const CHAVE_LOCAL = "yin-yang-tema";
 const CAMINHO_TEMA = doc(db, "configuracoes", "tema");
 const TEMAS_VALIDOS = new Set([
   "campo", "sol", "chuva", "nublado", "noite", "noite-estrelas",
-  "natal", "halloween", "pascoa", "ano-novo", "aniversario"
+  "natal", "halloween", "pascoa", "ano-novo", "aniversario", "neon"
 ]);
 
 let pararDeOuvir = null;

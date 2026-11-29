@@ -159,6 +159,73 @@ let temporizadorEscrita = null;
 let temporizadorToque = null;
 let estadoEditado = null;
 let respostaActual = null;
+let envioPendente = null;
+let temporizadorLigacao = null;
+let inicializacaoEmCurso = false;
+let perfisPropriosCarregados = false;
+let perfilOutroCarregado = false;
+let diagnosticoInicial = performance.now();
+let inicioPerfis = null;
+let inicioMensagens = null;
+const diagnosticoActivo = new URLSearchParams(window.location.search).get("debug") === "1";
+const diagnostico = {
+  tempos: { session: "pendente", navbar: "pendente", profiles: "pendente", messages: "pendente" },
+  erros: []
+};
+
+function actualizarPainelDiagnostico() {
+  if (!diagnosticoActivo) return;
+  const visual = window.visualViewport;
+  const suporta = (propriedade, valor) => window.CSS?.supports(propriedade, valor) ? "sim" : "não";
+  const linhas = [
+    `Navegador: ${navigator.userAgent}`,
+    `Janela: ${window.innerWidth} × ${window.innerHeight}`,
+    `visualViewport: ${visual ? `${Math.round(visual.width)} × ${Math.round(visual.height)} (offset ${Math.round(visual.offsetTop)}, ${Math.round(visual.offsetLeft)})` : "indisponível"}`,
+    `Suporte: color-mix ${suporta("color", "color-mix(in srgb, red, transparent)")}; dvh ${suporta("height", "100dvh")}; IndexedDB ${typeof indexedDB !== "undefined" ? "sim" : "não"}`,
+    `Arranque (desde o início do chat): sessão ${diagnostico.tempos.session}; navbar ${diagnostico.tempos.navbar}; perfis ${diagnostico.tempos.profiles}; mensagens ${diagnostico.tempos.messages}`,
+    `Erros: ${diagnostico.erros.length ? diagnostico.erros.join(" | ") : "nenhum"}`
+  ];
+  document.querySelector("#chat-debug-dados").textContent = linhas.join("\n");
+}
+
+function registarErroDiagnostico(texto) {
+  if (!diagnosticoActivo) return;
+  diagnostico.erros.push(String(texto).slice(0, 360));
+  if (diagnostico.erros.length > 8) diagnostico.erros.shift();
+  actualizarPainelDiagnostico();
+}
+
+function marcarArranque(etapa, duracao = null) {
+  const tempoDecorrido = Math.round(performance.now() - diagnosticoInicial);
+  diagnostico.tempos[etapa] = duracao === null
+    ? `${tempoDecorrido} ms`
+    : `${tempoDecorrido} ms (passo ${Math.round(duracao)} ms)`;
+  actualizarPainelDiagnostico();
+}
+
+function configurarDiagnostico() {
+  if (!diagnosticoActivo) return;
+  document.querySelector("#chat-debug").hidden = false;
+  actualizarPainelDiagnostico();
+  window.addEventListener("chat:startup-step", (evento) => {
+    const etapa = evento.detail?.step;
+    if (Object.prototype.hasOwnProperty.call(diagnostico.tempos, etapa)) {
+      marcarArranque(etapa, evento.detail.duration);
+    }
+  });
+  window.addEventListener("error", (evento) => {
+    registarErroDiagnostico(`window.onerror: ${evento.message || "erro sem mensagem"} (${evento.filename || "ficheiro desconhecido"}:${evento.lineno || 0})`);
+  });
+  window.addEventListener("unhandledrejection", (evento) => {
+    const erro = evento.reason;
+    registarErroDiagnostico(`unhandledrejection: ${erro?.message || String(erro || "promessa rejeitada sem detalhes")}`);
+  });
+  window.addEventListener("chat:diagnostic-error", (evento) => {
+    registarErroDiagnostico(evento.detail?.message || "Erro capturado durante o arranque.");
+  });
+  window.addEventListener("resize", actualizarPainelDiagnostico);
+  window.visualViewport?.addEventListener("resize", actualizarPainelDiagnostico);
+}
 
 function criarEstadoConversa() {
   return {
@@ -193,6 +260,7 @@ function textoErro(erro) {
 
 function mostrarErro(alvo, texto, erro) {
   console.error(texto, { codigo: erro?.code || "erro-local", mensagem: erro?.message || "Sem detalhes fornecidos." }, erro);
+  registarErroDiagnostico(`${texto} (${erro?.code || "erro-local"}: ${erro?.message || "Sem detalhes fornecidos."})`);
   alvo.textContent = `${texto} (${textoErro(erro)})`;
   alvo.classList.add("mensagem-erro");
   alvo.hidden = false;
@@ -600,7 +668,9 @@ function mostrarToastMensagem(dados, chave) {
 function receberMensagens(chave) {
   const estado = conversas[chave];
   const consulta = query(collection(db, COLECCOES[chave]), orderBy("criadoEm", "desc"), limit(100));
+  if (inicioMensagens === null) inicioMensagens = performance.now();
   onSnapshot(consulta, (snapshot) => {
+    if (diagnostico.tempos.messages === "pendente") marcarArranque("messages", performance.now() - inicioMensagens);
     const primeiraLeitura = !estado.pronta;
     const podeNotificar = estado.prontaServidor;
     const novasRecebidas = [];
@@ -651,6 +721,7 @@ function receberMensagens(chave) {
       }
     }
   }, (erro) => {
+    if (diagnostico.tempos.messages === "pendente") marcarArranque("messages", performance.now() - inicioMensagens);
     mostrarErro(elementos.erros[chave], "Não foi possível carregar as mensagens.", erro);
     elementos.carregamento[chave].hidden = true;
   });
@@ -764,28 +835,48 @@ function ajustarTextarea() {
   textarea.style.height = "auto";
   const estilo = window.getComputedStyle(textarea);
   const linha = Number.parseFloat(estilo.lineHeight) || 20;
-  const maxHeight = Math.min(linha * 6 + 22, (window.visualViewport?.height || window.innerHeight) * .27, 150);
+  const maxHeight = Number.parseFloat(estilo.maxHeight) || Math.min(linha * 6 + 22, 150);
   textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
   textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
   document.querySelector("#contador-caracteres").textContent = `${textarea.value.length}/1000`;
 }
 
-function actualizarAlturaVisual() {
-  const altura = window.visualViewport?.height || window.innerHeight;
-  document.documentElement.style.setProperty("--chat-visual-height", `${altura}px`);
-  const navbar = document.querySelector("#app-navbar .site-header");
-  if (navbar) document.documentElement.style.setProperty("--chat-navbar-height", `${navbar.getBoundingClientRect().height}px`);
+function actualizarTecladoVisual() {
+  const viewport = window.visualViewport;
+  const campoActivo = document.activeElement === document.querySelector("#texto-conversa")
+    || document.activeElement === document.querySelector("#entrada-emojis");
+  if (!viewport || !campoActivo) {
+    document.body.classList.remove("chat-keyboard-open");
+    document.documentElement.style.removeProperty("--chat-visible-height");
+    actualizarPainelDiagnostico();
+    return;
+  }
+
+  const alturaTeclado = Math.max(0, window.innerHeight - viewport.height - Math.max(0, viewport.offsetTop));
+  if (alturaTeclado > 110) {
+    document.body.classList.add("chat-keyboard-open");
+    document.documentElement.style.setProperty("--chat-visible-height", `${Math.round(viewport.height)}px`);
+  } else {
+    document.body.classList.remove("chat-keyboard-open");
+    document.documentElement.style.removeProperty("--chat-visible-height");
+  }
   ajustarTextarea();
+  actualizarPainelDiagnostico();
 }
 
 function reposicionarCampo() {
   window.requestAnimationFrame(() => {
     const campo = document.activeElement;
     if (campo === document.querySelector("#texto-conversa") || campo === document.querySelector("#entrada-emojis")) {
-      campo.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "end"
-      });
+      const topoVisivel = window.visualViewport?.offsetTop || 0;
+      const limiteInferior = topoVisivel + (window.visualViewport?.height || window.innerHeight);
+      const rectangulo = campo.getBoundingClientRect();
+      if (rectangulo.bottom > limiteInferior || rectangulo.top < topoVisivel) {
+        campo.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "center"
+        });
+      }
     }
   });
 }
@@ -927,24 +1018,40 @@ function actualizarNomeNoTopo(nome) {
 }
 
 function subscreverPerfis() {
+  inicioPerfis = performance.now();
+  const marcarPerfisProntos = () => {
+    if (perfisPropriosCarregados && perfilOutroCarregado && diagnostico.tempos.profiles === "pendente") {
+      marcarArranque("profiles", performance.now() - inicioPerfis);
+    }
+  };
   observarNomeParaMostrar(utilizadorActual.uid, () => {
     void nomeParaMostrar(uidOutro, utilizadorActual.uid).then(actualizarNomeNoTopo);
   }, (erro) => mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível atualizar o teu apelido no chat.", erro));
 
   onSnapshot(doc(db, "users", utilizadorActual.uid), (snapshot) => {
+    perfisPropriosCarregados = true;
+    marcarPerfisProntos();
     const dados = snapshot.exists() ? snapshot.data() : {};
     corPropria = corDoPerfil(dados.cor, utilizadorActual.uid);
     actualizarCorMensagens(utilizadorActual.uid, corPropria);
     actualizarEstadoProprio(dados);
     aplicarFundo(dados.chatFundo || { tipo: "padrao", valor: "tema", esbater: 35 });
-  }, (erro) => mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível carregar o teu perfil.", erro));
+  }, (erro) => {
+    if (diagnostico.tempos.profiles === "pendente") marcarArranque("profiles", performance.now() - inicioPerfis);
+    mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível carregar o teu perfil.", erro);
+  });
 
   onSnapshot(doc(db, "users", uidOutro), (snapshot) => {
+    perfilOutroCarregado = true;
+    marcarPerfisProntos();
     const dados = snapshot.exists() ? snapshot.data() : {};
     corOutro = corDoPerfil(dados.cor, uidOutro);
     actualizarCorMensagens(uidOutro, corOutro);
     actualizarEstadoOutro(dados);
-  }, (erro) => mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível carregar o estado do teu amor.", erro));
+  }, (erro) => {
+    if (diagnostico.tempos.profiles === "pendente") marcarArranque("profiles", performance.now() - inicioPerfis);
+    mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível carregar o estado do teu amor.", erro);
+  });
 }
 
 async function escolherEstadoDia(emoji) {
@@ -1022,13 +1129,72 @@ function limparModoMensagem() {
   actualizarFaixaModo();
 }
 
+function mostrarAvisoLigacao() {
+  if (!envioPendente) return;
+  const normal = envioPendente.tipo === "conversa";
+  const estado = document.querySelector(normal ? "#estado-envio-normal" : "#estado-envio-emojis");
+  const botao = document.querySelector(normal ? "#enviar-conversa" : "#enviar-emojis");
+  const tentar = document.querySelector(normal ? "#tentar-envio-normal" : "#tentar-envio-emojis");
+  estado.textContent = "A ligação está a demorar mais do que o esperado.";
+  botao.disabled = false;
+  tentar.hidden = false;
+}
+
+function agendarAvisoLigacao() {
+  if (temporizadorLigacao) window.clearTimeout(temporizadorLigacao);
+  temporizadorLigacao = window.setTimeout(mostrarAvisoLigacao, 8_000);
+}
+
+function guardarEnvioPendente(tipo, conteudo) {
+  if (envioPendente) {
+    const outroTipo = tipo === "conversa";
+    document.querySelector(outroTipo ? "#estado-envio-normal" : "#estado-envio-emojis").textContent =
+      "Já há um envio pendente. Tenta novamente antes de enviar outro.";
+    return;
+  }
+  envioPendente = { tipo, conteudo };
+  const normal = tipo === "conversa";
+  document.querySelector(normal ? "#estado-envio-normal" : "#estado-envio-emojis").textContent = "A ligar…";
+  document.querySelector(normal ? "#enviar-conversa" : "#enviar-emojis").disabled = true;
+  document.querySelector(normal ? "#tentar-envio-normal" : "#tentar-envio-emojis").hidden = true;
+  agendarAvisoLigacao();
+}
+
+function executarEnvioPendente() {
+  if (!envioPendente) return;
+  if (!utilizadorActual || !uidOutro) {
+    const normal = envioPendente.tipo === "conversa";
+    document.querySelector(normal ? "#estado-envio-normal" : "#estado-envio-emojis").textContent = "A ligar…";
+    document.querySelector(normal ? "#tentar-envio-normal" : "#tentar-envio-emojis").hidden = true;
+    document.querySelector(normal ? "#enviar-conversa" : "#enviar-emojis").disabled = true;
+    agendarAvisoLigacao();
+    return;
+  }
+
+  const pendente = envioPendente;
+  envioPendente = null;
+  if (temporizadorLigacao) window.clearTimeout(temporizadorLigacao);
+  temporizadorLigacao = null;
+  const normal = pendente.tipo === "conversa";
+  const campo = document.querySelector(normal ? "#texto-conversa" : "#entrada-emojis");
+  campo.value = pendente.conteudo;
+  document.querySelector(normal ? "#estado-envio-normal" : "#estado-envio-emojis").textContent = "";
+  document.querySelector(normal ? "#tentar-envio-normal" : "#tentar-envio-emojis").hidden = true;
+  document.querySelector(normal ? "#enviar-conversa" : "#enviar-emojis").disabled = false;
+  document.querySelector(normal ? "#form-conversa" : "#form-emojis").requestSubmit();
+}
+
 async function enviarMensagem(evento) {
   evento.preventDefault();
   const campo = document.querySelector("#texto-conversa");
   const texto = campo.value.trim();
   const botao = document.querySelector("#enviar-conversa");
   const estado = document.querySelector("#estado-envio-normal");
-  if (!texto || !utilizadorActual || !uidOutro) return;
+  if (!texto) return;
+  if (!utilizadorActual || !uidOutro) {
+    guardarEnvioPendente("conversa", texto);
+    return;
+  }
   elementos.erros.conversa.hidden = true;
   botao.disabled = true;
   estado.textContent = "a enviar…";
@@ -1079,7 +1245,10 @@ async function enviarEmojis(evento) {
     aviso.textContent = validacao.mensagem;
     return;
   }
-  if (!utilizadorActual || !uidOutro) return;
+  if (!utilizadorActual || !uidOutro) {
+    guardarEnvioPendente("emojis", campo.value.trim());
+    return;
+  }
 
   const botao = document.querySelector("#enviar-emojis");
   const estado = document.querySelector("#estado-envio-emojis");
@@ -1256,6 +1425,8 @@ function configurarEventos() {
 
   document.querySelector("#form-conversa").addEventListener("submit", enviarMensagem);
   document.querySelector("#form-emojis").addEventListener("submit", enviarEmojis);
+  document.querySelector("#tentar-envio-normal").addEventListener("click", executarEnvioPendente);
+  document.querySelector("#tentar-envio-emojis").addEventListener("click", executarEnvioPendente);
   document.querySelector("#texto-conversa").addEventListener("input", () => {
     ajustarTextarea();
     const valor = document.querySelector("#texto-conversa").value.trim();
@@ -1421,11 +1592,18 @@ function configurarEventos() {
     if (document.visibilityState === "visible" && utilizadorActual) void marcarLidas(tabActiva);
   });
   window.visualViewport?.addEventListener("resize", () => {
-    actualizarAlturaVisual();
-    reposicionarCampo();
+    actualizarTecladoVisual();
+    if (document.body.classList.contains("chat-keyboard-open")) reposicionarCampo();
   });
-  window.visualViewport?.addEventListener("scroll", actualizarAlturaVisual);
-  window.addEventListener("resize", actualizarAlturaVisual);
+  window.visualViewport?.addEventListener("scroll", () => {
+    if (document.body.classList.contains("chat-keyboard-open")) {
+      actualizarTecladoVisual();
+      reposicionarCampo();
+    }
+  });
+  window.addEventListener("resize", actualizarTecladoVisual);
+  document.addEventListener("focusin", actualizarTecladoVisual);
+  document.addEventListener("focusout", () => window.requestAnimationFrame(actualizarTecladoVisual));
 }
 
 async function iniciarChat() {
@@ -1438,18 +1616,17 @@ async function iniciarChat() {
       return;
     }
 
-    const [nome] = await Promise.all([nomeParaMostrar(uidOutro, utilizadorActual.uid)]);
-    nomeOutro = nome || "O meu amor";
-    actualizarNomeNoTopo(nomeOutro);
+    subscreverPerfis();
     observarPresencaOutro(uidOutro, actualizarPresenca, (erro) => {
       mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível carregar a presença.", erro);
     });
-    subscreverPerfis();
     for (const chave of Object.keys(COLECCOES)) {
       receberMensagens(chave);
       observarNaoLidas(chave);
     }
-    actualizarAlturaVisual();
+    void nomeParaMostrar(uidOutro, utilizadorActual.uid).then((nome) => actualizarNomeNoTopo(nome));
+    executarEnvioPendente();
+    actualizarTecladoVisual();
     if (document.visibilityState === "visible") void marcarLidas(tabActiva);
   } catch (erro) {
     mostrarErro(document.querySelector("#chat-mensagem-global"), "Não foi possível abrir o chat.", erro);
@@ -1457,8 +1634,9 @@ async function iniciarChat() {
 }
 
 criarPaletaEmojis();
+configurarDiagnostico();
 configurarEventos();
 activarAba(tabActiva, { gravar: false, actualizarHash: false, descer: false });
-actualizarAlturaVisual();
+actualizarTecladoVisual();
 ajustarTextarea();
 iniciarChat();

@@ -2,16 +2,18 @@
 <html lang="pt-PT">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f5f0e5">
+    <link rel="manifest" href="./manifest.webmanifest">
     <title>As nossas recordações — Yin Yang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/temas.css">
     <link rel="stylesheet" href="./css/componentes.css">
     <link rel="stylesheet" href="./css/recordacoes.css">
+    <link rel="stylesheet" href="./css/futurista.css">
     <script type="module" src="./js/recordacoes.js"></script>
   </head>
   <body>
@@ -58,6 +60,10 @@
             <option value="namoro">Início do namoro</option>
             <option value="conhecemos">O dia em que nos conhecemos</option>
           </select>
+          <label class="recordacao-mostrar-numero">
+            <input id="recordacao-mostrar-numero" name="mostrarNumero" type="checkbox">
+            Mostrar quantos anos/meses completa
+          </label>
           <label for="recordacao-estilo">Estilo desta recordação</label>
           <select id="recordacao-estilo" class="campo-romantico" name="estilo">
             <option value="campo-flores">Campo e flores</option>

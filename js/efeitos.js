@@ -10,12 +10,20 @@ const CHAVE_LOCAL = "yin-yang-efeitos";
 const REFERENCIA_EFEITOS = doc(db, "configuracoes", "efeitos");
 const MAXIMO_PARTICULAS = 120;
 const LIMITES_INTENSIDADE = { baixa: 28, media: 64, alta: MAXIMO_PARTICULAS };
+const INTENSIDADE_PADRAO = (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+  || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2)
+  ? "baixa"
+  : "media";
 const TEMAS_VALIDOS = new Set([
   "campo", "sol", "chuva", "nublado", "noite", "noite-estrelas",
-  "natal", "halloween", "pascoa", "ano-novo", "aniversario"
+  "natal", "halloween", "pascoa", "ano-novo", "aniversario", "neon"
 ]);
+if ((navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
+  || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2)) {
+  document.documentElement.dataset.dispositivoFraco = "sim";
+}
 
-let preferencias = { ativado: true, intensidade: "media" };
+let preferencias = { ativado: true, intensidade: INTENSIDADE_PADRAO };
 let temaActual = "campo";
 let presetActual = "";
 let utilizadorActual = null;
@@ -37,7 +45,7 @@ function carregarPreferenciasLocais() {
     const guardadas = JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "{}");
     preferencias = {
       ativado: guardadas.ativado !== false,
-      intensidade: Object.hasOwn(LIMITES_INTENSIDADE, guardadas.intensidade) ? guardadas.intensidade : "media"
+      intensidade: Object.hasOwn(LIMITES_INTENSIDADE, guardadas.intensidade) ? guardadas.intensidade : INTENSIDADE_PADRAO
     };
   } catch (erro) {
     console.warn("Não foi possível ler as preferências de animações guardadas.", erro);
@@ -279,6 +287,7 @@ function actualizarAnimacao() {
   const reduzido = reduzirMovimentoActivo();
   camada.dataset.tema = presetActual || temaActual;
   camada.dataset.intensidade = preferencias.intensidade;
+  document.documentElement.dataset.efeitosIntensidade = preferencias.intensidade;
   document.documentElement.dataset.efeitosAtivos = preferencias.ativado && !reduzido ? "sim" : "nao";
   camada.classList.toggle("efeitos-desactivados", !preferencias.ativado || reduzido);
 
@@ -295,6 +304,10 @@ function actualizarAnimacao() {
 }
 
 function iniciarEfeitos(tema, preset = "") {
+  if (document.body.classList.contains("chat-route")) {
+    document.documentElement.dataset.efeitosAtivos = "nao";
+    return;
+  }
   carregarPreferenciasLocais();
   const novoTema = TEMAS_VALIDOS.has(tema) ? tema : "campo";
   const novoPreset = preset || "";
@@ -316,7 +329,7 @@ function observarPreferenciasEfeitos(utilizador) {
     const remoto = snapshot.data();
     preferencias = {
       ativado: remoto.ativado !== false,
-      intensidade: Object.hasOwn(LIMITES_INTENSIDADE, remoto.intensidade) ? remoto.intensidade : "media"
+      intensidade: Object.hasOwn(LIMITES_INTENSIDADE, remoto.intensidade) ? remoto.intensidade : INTENSIDADE_PADRAO
     };
     guardarPreferenciasLocais();
     criarParticulas();

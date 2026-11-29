@@ -1,6 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig } from "../firebase-config.js";
 
 const configPlaceholder = Object.values(firebaseConfig).some((value) =>
@@ -14,4 +19,19 @@ if (configPlaceholder) {
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+let firestore;
+try {
+  firestore = initializeFirestore(app, {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager()
+    })
+  });
+} catch (erro) {
+  console.warn("Não foi possível iniciar a cache persistente do Firestore; será usada a cache predefinida.", {
+    codigo: erro?.code || "erro-local",
+    mensagem: erro?.message || "Sem detalhes fornecidos."
+  }, erro);
+  firestore = getFirestore(app);
+}
+
+export const db = firestore;

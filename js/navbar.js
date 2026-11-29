@@ -37,7 +37,7 @@ const OPCOES_TEMA = [
   ["nublado", "Dia nublado"], ["noite", "Noite sem estrelas"],
   ["noite-estrelas", "Noite com estrelas"], ["natal", "Natal"],
   ["halloween", "Halloween"], ["pascoa", "Páscoa"], ["ano-novo", "Ano Novo"],
-  ["aniversario", "Aniversário"]
+  ["aniversario", "Aniversário"], ["neon", "Yin Yang Neon"]
 ];
 
 function escaparHtml(valor) {
@@ -46,28 +46,52 @@ function escaparHtml(valor) {
   })[caracter]);
 }
 
-export async function montarNavbar(utilizador) {
+function criarBotaoVoltar() {
+  const botao = document.createElement("button");
+  botao.className = "botao-voltar";
+  botao.type = "button";
+  botao.setAttribute("aria-label", "Voltar");
+  botao.title = "Voltar";
+  botao.innerHTML = '<span aria-hidden="true">←</span>';
+  botao.addEventListener("click", () => {
+    let referrerDoMesmoSite = false;
+    try {
+      referrerDoMesmoSite = Boolean(document.referrer)
+        && new URL(document.referrer).origin === window.location.origin;
+    } catch {
+      referrerDoMesmoSite = false;
+    }
+
+    if (referrerDoMesmoSite && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    window.location.assign("./index.html");
+  });
+  return botao;
+}
+
+export function montarNavbar(utilizador) {
+  const inicioNavbar = performance.now();
   iniciarTemas(utilizador);
   const navRoot = document.querySelector("#app-navbar");
   const footerRoot = document.querySelector("#app-footer");
   if (!navRoot) return;
 
   const actual = window.location.pathname.split("/").pop() || "index.html";
+  const paginaActiva = actual === "recordacao.html" ? "recordacoes.html" : actual;
+  const rotaChat = document.body.classList.contains("chat-route");
   const perfilRef = doc(db, "users", utilizador.uid);
   const valoresBase = perfilPadrao(utilizador.uid);
-  const perfilSnapshot = await getDoc(perfilRef);
-  const perfilActual = perfilSnapshot.exists() ? perfilSnapshot.data() : {};
   const perfil = {
-    nome: perfilActual.nome || utilizador.displayName || valoresBase.nome,
-    cor: perfilActual.cor || valoresBase.cor,
-    papel: perfilActual.papel || valoresBase.papel
+    nome: valoresBase.nome,
+    cor: valoresBase.cor,
+    papel: valoresBase.papel
   };
-  await setDoc(perfilRef, perfil, { merge: true });
-  const nome = perfil.nome;
 
   navRoot.innerHTML = `
     <header class="site-header">
-      <a class="brand" href="./index.html" aria-label="Yin Yang — início">${SVG_YIN_YANG}<span>Yin Yang</span></a>
+      <a class="brand" href="./index.html" aria-label="Yin Yang — início"><span class="logo-orbita">${SVG_YIN_YANG}</span><span>Yin Yang</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Abrir menu">
         <span></span><span></span><span></span>
       </button>
@@ -77,8 +101,9 @@ export async function montarNavbar(utilizador) {
             const badge = destino === "cartinhas.html"
               ? '<span id="cartinhas-nao-lidas-navbar" class="letters-unread-count" aria-live="polite" hidden>0</span>'
               : "";
-            return `<a href="./${destino}"${actual === destino ? ' aria-current="page"' : ""}>${etiqueta}${badge}</a>`;
+            return `<a data-nav-destino="${destino}" href="./${destino}"${paginaActiva === destino ? ' aria-current="page"' : ""}>${etiqueta}${badge}</a>`;
           }).join("")}
+          <span class="nav-indicator" aria-hidden="true"></span>
         </nav>
         <div class="nav-tools">
           <form class="nav-search" role="search" aria-label="Pesquisar no nosso espaço">
@@ -101,16 +126,27 @@ export async function montarNavbar(utilizador) {
             ${OPCOES_TEMA.map(([valor, texto]) => `<option value="${valor}">${texto}</option>`).join("")}
           </select>
           <label class="auto-theme"><input id="auto-theme" type="checkbox"> Automático</label>
-          <span class="user-greeting">${escaparHtml(nome)}</span>
+          <span class="user-greeting">${escaparHtml(perfil.nome)}</span>
           <button class="logout-button" type="button">Sair</button>
         </div>
       </div>
     </header>`;
 
+  if (actual !== "index.html") {
+    const botaoVoltar = criarBotaoVoltar();
+    if (rotaChat) {
+      document.querySelector(".chat-identidade")?.prepend(botaoVoltar);
+    } else {
+      navRoot.querySelector(".site-header .brand")?.before(botaoVoltar);
+    }
+  }
+  actualizarIndicadorNavegacao(navRoot);
+  prepararCartoesFuturistas();
+
   if (footerRoot) {
     footerRoot.innerHTML = `
       <footer class="site-footer">
-        <a class="footer-brand" href="./index.html" aria-label="Yin Yang — início">${SVG_YIN_YANG}<span>Yin Yang</span></a>
+        <a class="footer-brand" href="./index.html" aria-label="Yin Yang — início"><span class="logo-orbita">${SVG_YIN_YANG}</span><span>Yin Yang</span></a>
         <p class="footer-copy">Feito com carinho, só para nós</p>
         <nav class="footer-links" aria-label="Ligações rápidas">
           ${PAGINAS.map(([etiqueta, destino]) => `<a href="./${destino}">${etiqueta}</a>`).join("")}
@@ -125,6 +161,61 @@ export async function montarNavbar(utilizador) {
   configurarContadorCartinhas(navRoot, utilizador);
   configurarPresenca(navRoot, utilizador);
   configurarTemas(navRoot);
+  void carregarPerfilNavbar(utilizador, perfilRef, valoresBase, navRoot);
+
+  if (document.body.classList.contains("chat-route")) {
+    window.dispatchEvent(new CustomEvent("chat:startup-step", {
+      detail: { step: "navbar", duration: performance.now() - inicioNavbar }
+    }));
+  }
+
+  function actualizarIndicadorNavegacao(navRoot) {
+    const navegacao = navRoot.querySelector(".main-nav");
+    const indicador = navegacao?.querySelector(".nav-indicator");
+    const activo = navegacao?.querySelector("[aria-current='page']");
+    if (!indicador || !activo) return;
+    navegacao.classList.add("has-active");
+    const actualizar = () => {
+      indicador.style.width = `${activo.offsetWidth}px`;
+      indicador.style.transform = `translateX(${activo.offsetLeft}px)`;
+    };
+    actualizar();
+    window.addEventListener("resize", actualizar, { passive: true });
+  }
+
+  function prepararCartoesFuturistas() {
+    if (document.body.classList.contains("chat-route")) return;
+    const selector = [
+      ".home-hero", ".contador-card", ".contador-conhecer-card", ".quick-card", ".highlight-card",
+      ".form-recordacao", ".cartao-recordacao", ".recordacao-detalhe", ".form-cartinha",
+      ".envelope-recebido", ".cartinha-enviada", ".poupanca-resumo", ".poupanca-cartao",
+      ".presente-resumo", ".presente-formulario", ".presente-cartao", ".gallery-upload-panel",
+      ".gallery-card", ".nomes-apelidos-definicoes", ".presenca-definicoes", ".login-card", ".welcome-card"
+    ].join(", ");
+    const aplicar = (raiz = document) => {
+      if (raiz instanceof Element && raiz.matches(selector)) raiz.classList.add("futurista-card");
+      raiz.querySelectorAll(selector).forEach((cartao) => cartao.classList.add("futurista-card"));
+    };
+    aplicar();
+    const observador = new MutationObserver((mutacoes) => {
+      mutacoes.forEach((mutacao) => {
+        mutacao.addedNodes.forEach((no) => {
+          if (no instanceof Element) aplicar(no);
+        });
+      });
+    });
+    observador.observe(document.body, { childList: true, subtree: true });
+
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.addEventListener("pointermove", (evento) => {
+        const cartao = evento.target instanceof Element ? evento.target.closest(".futurista-card") : null;
+        if (!cartao) return;
+        const rect = cartao.getBoundingClientRect();
+        cartao.style.setProperty("--mx", `${evento.clientX - rect.left}px`);
+        cartao.style.setProperty("--my", `${evento.clientY - rect.top}px`);
+      }, { passive: true });
+    }
+  }
 
   navRoot.querySelector(".logout-button").addEventListener("click", async () => {
     try {
@@ -135,6 +226,36 @@ export async function montarNavbar(utilizador) {
       window.alert("Não foi possível terminar a sessão. Tenta novamente.");
     }
   });
+}
+
+async function carregarPerfilNavbar(utilizador, perfilRef, valoresBase, navRoot) {
+  try {
+    const snapshot = await getDoc(perfilRef);
+    const perfilExistente = snapshot.exists() ? snapshot.data() : {};
+    const perfil = {
+      nome: perfilExistente.nome || utilizador.displayName || valoresBase.nome,
+      cor: perfilExistente.cor || valoresBase.cor,
+      papel: perfilExistente.papel || valoresBase.papel
+    };
+    await setDoc(perfilRef, perfil, { merge: true });
+    const saudacao = navRoot.querySelector(".user-greeting");
+    if (saudacao) saudacao.textContent = perfil.nome;
+  } catch (erro) {
+    if (document.body.classList.contains("chat-route")) {
+      window.dispatchEvent(new CustomEvent("chat:diagnostic-error", {
+        detail: { message: `Perfil da navbar: ${erro?.code || "erro-local"}: ${erro?.message || "Sem detalhes fornecidos."}` }
+      }));
+    }
+    console.error("Não foi possível carregar ou actualizar o perfil da navegação.", {
+      codigo: erro?.code || "erro-local",
+      mensagem: erro?.message || "Sem detalhes fornecidos."
+    }, erro);
+    const mensagem = document.querySelector("#chat-mensagem-global");
+    if (mensagem && !mensagem.textContent) {
+      mensagem.textContent = `Não foi possível carregar o teu perfil (${erro?.code || "erro-local"}): ${erro?.message || "Sem detalhes fornecidos."}`;
+      mensagem.classList.add("mensagem-erro");
+    }
+  }
 }
 
 function configurarPresenca(navRoot, utilizador) {
@@ -160,6 +281,9 @@ function configurarPresenca(navRoot, utilizador) {
     chatLink.title = presenca.online ? `${pronome} está online 💛` : textoUltimaVez(presenca.ultimaVez);
   }, (erro) => {
     const detalhe = `Não foi possível carregar a presença (${erro?.code || "erro"}): ${erro?.message || "sem detalhes."}`;
+    if (document.body.classList.contains("chat-route")) {
+      window.dispatchEvent(new CustomEvent("chat:diagnostic-error", { detail: { message: detalhe } }));
+    }
     estado.textContent = detalhe;
     chatLink.title = detalhe;
   });

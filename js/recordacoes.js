@@ -115,6 +115,7 @@ function mostrarFormulario(registo = null) {
   document.querySelector("#recordacao-data").value = registo ? (registo.data || "") : dataHojeInput();
   document.querySelector("#recordacao-repeticao").value = repeticoesPermitidas.has(registo?.repeticao) ? registo.repeticao : "anual";
   document.querySelector("#recordacao-uso-inicio").value = usosInicioPermitidos.has(registo?.usoInicio) ? registo.usoInicio : "";
+  document.querySelector("#recordacao-mostrar-numero").checked = registo?.mostrarNumero === true;
   document.querySelector("#recordacao-estilo").value = estilosPermitidos.has(registo?.estilo) ? registo.estilo : "campo-flores";
   document.querySelector("#recordacao-descricao").value = registo?.descricao || "";
   document.querySelector("#recordacao-imagem").value = "";
@@ -233,7 +234,9 @@ function actualizarContagemCartao(artigo, recordacao) {
   const unidade = repeticao === "mensal"
     ? (ocorrencia.numero === 1 ? "mês" : "meses")
     : (ocorrencia.numero === 1 ? "ano" : "anos");
-  const marco = ocorrencia.numero > 0 ? ` · faz ${ocorrencia.numero} ${unidade}` : "";
+  const marco = recordacao.mostrarNumero === true && ocorrencia.numero > 0
+    ? ` · faz ${ocorrencia.numero} ${unidade}`
+    : "";
   contagem.textContent = `${countdown}${marco}`;
   data.dateTime = dataParaCampo(ocorrencia.data);
   data.textContent = formatoData.format(ocorrencia.data);
@@ -339,6 +342,7 @@ async function guardarRecordacao(evento) {
   const estilo = String(dados.get("estilo") || "");
   const repeticao = String(dados.get("repeticao") || "");
   const usoInicio = String(dados.get("usoInicio") || "");
+  const mostrarNumero = dados.get("mostrarNumero") === "on";
   const ficheiro = dados.get("imagem");
 
   if (!titulo || !lerDataLocal(data) || !estilosPermitidos.has(estilo)
@@ -363,7 +367,7 @@ async function guardarRecordacao(evento) {
       imagemUrl = imagem.url;
     }
 
-    const campos = { titulo, data, descricao, estilo, imagemUrl, repeticao, usoInicio };
+    const campos = { titulo, data, descricao, estilo, imagemUrl, repeticao, usoInicio, mostrarNumero };
     await guardarRecordacaoFirestore(id, campos, utilizadorActual.uid);
     mostrarMensagem("A nossa memória ficou guardada.");
     esconderFormulario();

@@ -133,7 +133,7 @@ function renderizarProximaData(recordacoes) {
       ? "É hoje! ☯"
       : `Faltam ${ocorrencia.diasFaltam} ${ocorrencia.diasFaltam === 1 ? "dia" : "dias"}`;
     item.append(titulo, data, contagem);
-    if (ocorrencia.numero > 0) {
+    if (recordacao.mostrarNumero === true && ocorrencia.numero > 0) {
       const unidade = recordacao.repeticao === "mensal"
         ? (ocorrencia.numero === 1 ? "mês" : "meses")
         : (ocorrencia.numero === 1 ? "ano" : "anos");

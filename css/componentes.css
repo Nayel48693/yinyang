@@ -1,4 +1,7 @@
 .site-header { position: relative; z-index: 5; display: flex; width: min(100% - 1.25rem, 1240px); min-height: 70px; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 auto; padding: .7rem 0; border-bottom: 1px solid var(--cor-borda); }
+.botao-voltar { display: inline-grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; padding: 0; border: 1px solid var(--cor-borda); border-radius: 50%; background: var(--cor-superficie); color: var(--cor-realce); cursor: pointer; font: 600 1.55rem/1 "DM Sans", sans-serif; text-decoration: none; transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.botao-voltar:hover { background: var(--cor-input); box-shadow: 0 3px 12px var(--cor-borda); transform: translateX(-1px); }
+.botao-voltar:focus-visible { outline: 3px solid var(--cor-realce); outline-offset: 3px; }
 .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .55rem; color: var(--cor-realce); font-family: "Kalam", cursive; font-size: 1.3rem; font-weight: 700; text-decoration: none; }
 .yin-yang-logo { width: 34px; height: 34px; color: var(--cor-realce); }
 .menu-toggle { display: inline-grid; width: 44px; height: 44px; align-content: center; justify-items: center; gap: 5px; border: 1px solid var(--cor-borda); border-radius: .75rem; background: var(--cor-superficie); color: var(--cor-texto); cursor: pointer; }
@@ -165,6 +168,7 @@
 @keyframes chat-nao-lido { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: .65; transform: translateY(-1px); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .botao-voltar { transition: none; }
   .chat-icone,
   .chat-link.has-unread .chat-icone { animation: none; transition: none; }
 }

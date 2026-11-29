@@ -2,16 +2,18 @@
 <html lang="pt-PT">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f5f0e5">
+    <link rel="manifest" href="./manifest.webmanifest">
     <meta name="description" content="O nosso cantinho Yin Yang.">
     <title>Yin Yang — Início</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/temas.css">
     <link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/futurista.css">
     <script type="module" src="./js/index.js"></script>
   </head>
   <body>
@@ -59,12 +61,12 @@
           <div><p class="eyebrow">Um bocadinho de tudo</p><h2 id="acessos-titulo">O nosso espaço</h2></div>
         </div>
         <div class="quick-cards">
-          <a class="quick-card" href="./recordacoes.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Recordações</strong><span>Os momentos que nos trouxeram até aqui</span><small id="resumo-recordacoes">A nossa história</small></span></a>
-          <a class="quick-card" href="./galeria.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Galeria</strong><span>Os nossos momentos em imagens</span><small id="resumo-fotos">0 fotografias</small></span></a>
-          <a class="quick-card" href="./cartinhas.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Cartinhas</strong><span>Palavras guardadas com carinho</span><small id="resumo-cartinhas">0 por ler</small></span></a>
-          <a class="quick-card" href="./presentes.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Presentes</strong><span>Pequenos gestos, grandes memórias</span><small id="resumo-presentes">0 presentes</small></span></a>
-          <a class="quick-card" href="./poupanca.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Poupança</strong><span>Um sonho a construir a dois</span><small id="resumo-poupanca">0 € poupados</small></span></a>
-          <a class="quick-card" href="./chat.html"><span class="quick-symbol" aria-hidden="true">☯</span><span class="quick-card-copy"><strong>Conversa</strong><span>Estamos sempre por perto</span><small>Falar um bocadinho</small></span></a>
+          <a class="quick-card" href="./recordacoes.html"><span class="quick-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-11 5h6"/></svg></span><span class="quick-card-copy"><strong>Recordações</strong><span>Os momentos que nos trouxeram até aqui</span><small id="resumo-recordacoes">A nossa história</small></span></a>
+          <a class="quick-card" href="./galeria.html"><span class="quick-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><span class="quick-card-copy"><strong>Galeria</strong><span>Os nossos momentos em imagens</span><small id="resumo-fotos">0 fotografias</small></span></a>
+          <a class="quick-card" href="./cartinhas.html"><span class="quick-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="quick-card-copy"><strong>Cartinhas</strong><span>Palavras guardadas com carinho</span><small id="resumo-cartinhas">0 por ler</small></span></a>
+          <a class="quick-card" href="./presentes.html"><span class="quick-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 7h20v3H2zM12 7v14M12 7H8.5a2.5 2.5 0 1 1 2.4-3.2L12 7Zm0 0h3.5a2.5 2.5 0 1 0-2.4-3.2L12 7Z"/></svg></span><span class="quick-card-copy"><strong>Presentes</strong><span>Pequenos gestos, grandes memórias</span><small id="resumo-presentes">0 presentes</small></span></a>
+          <a class="quick-card" href="./poupanca.html"><span class="quick-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM7 6V4h9v2m1 7h3m-4-1h.01"/></svg></span><span class="quick-card-copy"><strong>Poupança</strong><span>Um sonho a construir a dois</span><small id="resumo-poupanca">0 € poupados</small></span></a>
+          <a class="quick-card" href="./chat.html"><span class="quick-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg></span><span class="quick-card-copy"><strong>Conversa</strong><span>Estamos sempre por perto</span><small>Falar um bocadinho</small></span></a>
         </div>
       </section>
 
