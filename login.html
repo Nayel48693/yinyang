@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f0e5">
+    <title>Entrar — Yin Yang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/temas.css">
+    <link rel="stylesheet" href="./css/componentes.css">
+    <script type="module" src="./js/login.js"></script>
+  </head>
+  <body class="login-page">
+    <main class="login-card">
+      <a class="brand login-brand" href="./login.html" aria-label="Yin Yang — início de sessão">
+        <svg class="yin-yang-logo" viewBox="0 0 100 100" role="img" aria-label="Símbolo Yin Yang">
+          <circle cx="50" cy="50" r="48" fill="currentColor"/>
+          <path d="M50 2a24 24 0 0 1 0 48 24 24 0 0 0 0 48 48 48 0 0 1 0-96Z" fill="var(--logo-cutout, #fffdf8)"/>
+          <circle cx="50" cy="26" r="6" fill="currentColor"/>
+          <circle cx="50" cy="74" r="6" fill="var(--logo-cutout, #fffdf8)"/>
+        </svg>
+        <span>Yin Yang</span>
+      </a>
+      <p class="eyebrow">Um espaço só nosso</p>
+      <h1>Que bom ter-te de volta</h1>
+      <p class="login-intro">Inicia sessão para entrares no nosso cantinho.</p>
+      <form id="login-form" class="login-form">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Palavra-passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary" type="submit">
+          <span class="button-label">Entrar</span>
+          <span class="button-spinner" aria-hidden="true"></span>
+        </button>
+        <p id="login-message" class="form-message" role="alert" aria-live="polite"></p>
+      </form>
+      <p class="login-note">Este espaço é privado e reservado a duas pessoas.</p>
+    </main>
+  </body>
+</html>

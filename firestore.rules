@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Substitua pelos UIDs dos dois utilizadores em Authentication.
+    function uidAutorizado() {
+      return request.auth != null
+        && request.auth.uid in ['SUBSTITUIR_UID_ELE', 'SUBSTITUIR_UID_ELA'];
+    }
+
+    match /{documento=**} {
+      allow read, write: if uidAutorizado();
+    }
+  }
+}

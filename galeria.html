@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f0e5"><title>Galeria — Yin Yang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/temas.css"><link rel="stylesheet" href="./css/componentes.css">
+    <script type="module" src="./js/galeria.js"></script>
+  </head>
+  <body>
+    <div id="app-navbar"></div>
+    <main class="page-content">
+      <p class="eyebrow">Momentos em imagens</p>
+      <h1>O nosso álbum </h1>
+      <section class="gallery-upload-panel" aria-labelledby="gallery-upload-title">
+        <h2 id="gallery-upload-title">Guardar novos momentos</h2>
+        <p>Escolhe várias fotografias. São comprimidas no teu dispositivo antes do envio.</p>
+        <label class="gallery-file-label" for="gallery-files">Escolher fotografias</label>
+        <input id="gallery-files" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <span id="gallery-file-count" class="gallery-file-count">Ainda não escolheste fotografias.</span>
+        <div id="gallery-upload-list" class="gallery-upload-list" aria-live="polite"></div>
+      </section>
+      <p id="gallery-message" class="gallery-message" role="status" aria-live="polite"></p>
+      <section aria-labelledby="gallery-photos-title">
+        <div class="gallery-heading">
+          <h2 id="gallery-photos-title">As nossas fotografias</h2>
+          <span id="gallery-total" class="gallery-total">0 fotografias</span>
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </section>
+    </main>
+    <div id="app-footer"></div>
+    <dialog id="gallery-lightbox" class="gallery-lightbox" aria-label="Fotografia ampliada">
+      <button id="gallery-lightbox-close" class="gallery-lightbox-close" type="button" aria-label="Fechar fotografia">Fechar</button>
+      <img id="gallery-lightbox-image" alt="">
+    </dialog>
+  </body>
+</html>
