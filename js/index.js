@@ -1,8 +1,8 @@
 import { onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { iniciarPaginaProtegida } from "./app-shell.js";
-import { iniciarBonecos } from "./bonecos.js";
 import { urlImagemCloudinary } from "./cloudinary.js";
 import { db } from "./firebase.js";
+import { dataParaCampo, lerDataLocal, proximaOcorrencia } from "./recordacoes-datas.js";
 
 const moeda = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
 const formatoData = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric" });
@@ -22,18 +22,17 @@ const contador = {
   minutos: document.querySelector("#tempo-minutos"),
   segundos: document.querySelector("#tempo-segundos")
 };
+const contadorConhecer = {
+  anos: document.querySelector("#conhecer-anos"),
+  meses: document.querySelector("#conhecer-meses"),
+  dias: document.querySelector("#conhecer-dias"),
+  horas: document.querySelector("#conhecer-horas"),
+  minutos: document.querySelector("#conhecer-minutos"),
+  segundos: document.querySelector("#conhecer-segundos")
+};
 
 function dataLocal(ano, mes, dia) {
   return new Date(ano, mes, dia);
-}
-
-function lerDataLocal(valor) {
-  if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null;
-  const [ano, mes, dia] = valor.split("-").map(Number);
-  const data = dataLocal(ano, mes - 1, dia);
-  return data.getFullYear() === ano && data.getMonth() === mes - 1 && data.getDate() === dia
-    ? data
-    : null;
 }
 
 function somarAnos(data, anos) {
@@ -91,47 +90,60 @@ function actualizarContador(inicio) {
   document.querySelector("#contador-data").textContent = `Desde ${formatoData.format(inicio)}`;
 }
 
-function diaMesProximo(dia, agora) {
-  let data = dataLocal(agora.getFullYear(), agora.getMonth(), dia);
-  if (data <= agora) data = dataLocal(agora.getFullYear(), agora.getMonth() + 1, dia);
-  return data;
-}
-
-function aniversarioProximo(dataOriginal, agora) {
-  const mes = dataOriginal.getMonth();
-  const dia = dataOriginal.getDate();
-  let ano = agora.getFullYear();
-  let proxima = dataLocal(ano, mes, dia);
-  if (proxima.getMonth() !== mes) proxima = dataLocal(ano, mes + 1, 0);
-  if (proxima <= agora) {
-    ano += 1;
-    proxima = dataLocal(ano, mes, dia);
-    if (proxima.getMonth() !== mes) proxima = dataLocal(ano, mes + 1, 0);
+function actualizarContadorConhecer(inicio) {
+  const agora = new Date();
+  const inicioValido = inicio instanceof Date && inicio <= agora
+    ? inicio
+    : dataLocal(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const valores = decomporTempo(inicioValido, agora);
+  for (const [chave, elemento] of Object.entries(contadorConhecer)) {
+    elemento.textContent = String(valores[chave]);
   }
-  return proxima;
+  document.querySelector("#contador-conhecer-data").textContent = `Desde ${formatoData.format(inicio)}`;
 }
 
 function renderizarProximaData(recordacoes) {
-  const agora = new Date();
-  const eventos = [{ titulo: "Próximo mesversário", descricao: "Mais um dia 11 para celebrar o nosso caminho.", data: diaMesProximo(11, agora) }];
+  const calendario = document.querySelector("#calendario-proximas-datas");
+  const eventos = recordacoes
+    .map((recordacao) => ({ recordacao, ocorrencia: proximaOcorrencia(recordacao) }))
+    .filter((evento) => evento.ocorrencia)
+    .sort((a, b) => a.ocorrencia.data - b.ocorrencia.data)
+    .slice(0, 4);
 
-  for (const recordacao of recordacoes) {
-    const data = lerDataLocal(recordacao.data);
-    if (!data) continue;
-    eventos.push({
-      titulo: `Aniversário: ${recordacao.titulo || "recordação"}`,
-      descricao: "Está quase a fazer mais um ano desde este dia.",
-      data: aniversarioProximo(data, agora)
-    });
+  calendario.replaceChildren();
+  if (!eventos.length) {
+    const vazio = document.createElement("p");
+    vazio.className = "highlight-copy";
+    vazio.textContent = "Ainda não há datas especiais no nosso calendário.";
+    calendario.append(vazio);
+    return;
   }
 
-  eventos.sort((a, b) => a.data - b.data);
-  const proximo = eventos[0];
-  document.querySelector("#proxima-data-titulo").textContent = proximo.titulo;
-  document.querySelector("#proxima-data-descricao").textContent = proximo.descricao;
-  const elementoData = document.querySelector("#proxima-data-valor");
-  elementoData.dateTime = proximo.data.toISOString();
-  elementoData.textContent = formatoData.format(proximo.data);
+  eventos.forEach(({ recordacao, ocorrencia }, indice) => {
+    const item = document.createElement("article");
+    item.className = `evento-calendario${indice === 0 ? " is-featured" : ""}`;
+    item.setAttribute("role", "listitem");
+    const titulo = document.createElement("h3");
+    titulo.textContent = recordacao.titulo || "Uma recordação nossa";
+    const data = document.createElement("time");
+    data.dateTime = dataParaCampo(ocorrencia.data);
+    data.textContent = formatoData.format(ocorrencia.data);
+    const contagem = document.createElement("p");
+    contagem.textContent = ocorrencia.diasFaltam === 0
+      ? "É hoje! ☯"
+      : `Faltam ${ocorrencia.diasFaltam} ${ocorrencia.diasFaltam === 1 ? "dia" : "dias"}`;
+    item.append(titulo, data, contagem);
+    if (ocorrencia.numero > 0) {
+      const unidade = recordacao.repeticao === "mensal"
+        ? (ocorrencia.numero === 1 ? "mês" : "meses")
+        : (ocorrencia.numero === 1 ? "ano" : "anos");
+      const celebracao = document.createElement("p");
+      celebracao.className = "evento-calendario-marco";
+      celebracao.textContent = `faz ${ocorrencia.numero} ${unidade}`;
+      item.append(celebracao);
+    }
+    calendario.append(item);
+  });
 }
 
 function ordenarPorCriacao(entradas) {
@@ -172,8 +184,9 @@ function mostrarUltimaFoto(fotos) {
 
 function iniciarResumo(utilizador) {
   const dados = { recordacoes: [], fotos: [], cartinhas: [], presentes: [], poupancas: [] };
-  let recordacaoInicial = null;
-  let dataPedidoContador = dataLocal(2026, 8, 11);
+  let dataNamoroContador = null;
+  let dataConhecerContador = null;
+  let diaCalendarioActual = dataParaCampo(new Date());
 
   function reportarErro(nome, erro) {
     console.error(`Não foi possível actualizar o resumo de ${nome}.`, erro);
@@ -191,12 +204,31 @@ function iniciarResumo(utilizador) {
     const poupadoCentimos = dados.poupancas.reduce((total, registo) => total + (Number.isInteger(registo.valorCentimos) ? registo.valorCentimos : 0), 0);
     resumos.poupanca.textContent = `${moeda.format(poupadoCentimos / 100)} poupados`;
 
-    const recordacaoPedido = dados.recordacoes.find((recordacao) => recordacao.id === "pedido-de-namoro");
-    const dataPedido = lerDataLocal(recordacaoPedido?.data) || dataLocal(2026, 8, 11);
-    dataPedidoContador = dataPedido;
-    if (recordacaoInicial !== dataPedido.getTime()) {
-      recordacaoInicial = dataPedido.getTime();
-      actualizarContador(dataPedido);
+    const namoro = dados.recordacoes.find((recordacao) => recordacao.usoInicio === "namoro")
+      || dados.recordacoes.find((recordacao) => recordacao.id === "pedido-de-namoro");
+    const conhecer = dados.recordacoes.find((recordacao) => recordacao.usoInicio === "conhecemos")
+      || dados.recordacoes.find((recordacao) => recordacao.id === "27-de-maio");
+    const dataNamoro = lerDataLocal(namoro?.data);
+    const dataConhecer = lerDataLocal(conhecer?.data);
+    const cartaoNamoro = document.querySelector("#contador-card");
+    const cartaoConhecer = document.querySelector("#contador-conhecer-card");
+    cartaoNamoro.hidden = !dataNamoro;
+    cartaoConhecer.hidden = !dataConhecer;
+    if (dataNamoro) {
+      if (dataNamoroContador !== dataNamoro.getTime()) {
+        dataNamoroContador = dataNamoro.getTime();
+        actualizarContador(dataNamoro);
+      }
+    } else {
+      dataNamoroContador = null;
+    }
+    if (dataConhecer) {
+      if (dataConhecerContador !== dataConhecer.getTime()) {
+        dataConhecerContador = dataConhecer.getTime();
+        actualizarContadorConhecer(dataConhecer);
+      }
+    } else {
+      dataConhecerContador = null;
     }
     renderizarProximaData(dados.recordacoes);
     mostrarUltimaFoto(dados.fotos);
@@ -211,20 +243,20 @@ function iniciarResumo(utilizador) {
     });
   }
 
-  window.setInterval(() => actualizarContador(dataPedidoContador), 1000);
+  window.setInterval(() => {
+    if (dataNamoroContador !== null) actualizarContador(new Date(dataNamoroContador));
+    if (dataConhecerContador !== null) actualizarContadorConhecer(new Date(dataConhecerContador));
+    const diaActual = dataParaCampo(new Date());
+    if (diaActual !== diaCalendarioActual) {
+      diaCalendarioActual = diaActual;
+      renderizarProximaData(dados.recordacoes);
+    }
+  }, 1000);
 }
 
 async function iniciarInicio() {
   const utilizador = await iniciarPaginaProtegida();
   if (!utilizador) return;
-
-  try {
-    await iniciarBonecos();
-  } catch (erro) {
-    console.error("Não foi possível carregar a ilustração da página inicial.", erro);
-    document.querySelector("#home-status").textContent = "Não foi possível carregar os bonecos. Actualiza a página para tentar novamente.";
-    document.querySelector("#home-status").hidden = false;
-  }
 
   iniciarResumo(utilizador);
 }

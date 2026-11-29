@@ -10,3 +10,9 @@
 #form-nomes-apelidos button { justify-self: start; margin-top: .5rem; }
 #mensagem-nomes-apelidos { min-height: 1.4rem; margin: .25rem 0 0; }
 #mensagem-nomes-apelidos.mensagem-erro { color: var(--cor-erro); }
+.presenca-definicoes { max-width: 700px; margin: 2rem 0; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--cor-borda); border-radius: 1.2rem; background: var(--cor-superficie); }
+.presenca-definicoes h2 { margin: 0; font-size: 1.7rem; }
+.presenca-definicoes > p:not(.mensagem-pagina) { color: var(--cor-texto-suave); }
+.presenca-controlo { display: flex; align-items: center; gap: .65rem; min-height: 44px; font-weight: 700; }
+.presenca-controlo input { width: 1.15rem; height: 1.15rem; accent-color: var(--cor-realce); }
+#mensagem-presenca.mensagem-erro { color: var(--cor-erro); }

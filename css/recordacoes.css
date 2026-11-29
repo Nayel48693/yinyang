@@ -40,6 +40,14 @@ textarea.campo-romantico { min-height: 7rem; resize: vertical; }
 .yin-bullet { flex: 0 0 auto; font-size: 1.15rem; }
 .cartao-recordacao-data { display: block; margin-top: .4rem; color: var(--cor-texto-suave); font-size: .82rem; }
 .cartao-recordacao-dias { margin: .45rem 0; color: var(--cor-realce); font-family: "Kalam", cursive; font-size: 1.12rem; font-weight: 700; }
+.cartao-recordacao-dias[hidden] { display: none; }
+.cartao-recordacao-proxima[hidden] { display: none; }
+.cartao-recordacao-tempo-original { margin: -.25rem 0 .45rem; color: var(--cor-texto-suave); font-size: .75rem; }
+.cartao-recordacao-tempo-original[hidden] { display: none; }
+.cartao-recordacao-proxima { display: grid; gap: .05rem; margin-top: .55rem; padding: .6rem .7rem; border-left: 3px solid var(--cor-realce); border-radius: .35rem; background: color-mix(in srgb, var(--cor-realce) 8%, var(--cor-superficie)); }
+.cartao-recordacao-etiqueta-proxima { color: var(--cor-texto-suave); font-size: .73rem; font-weight: 700; }
+.cartao-recordacao-proxima .cartao-recordacao-dias { margin: 0; }
+.cartao-recordacao-data-proxima { color: var(--cor-texto-suave); font-size: .78rem; }
 .cartao-recordacao-descricao { margin: .5rem 0; color: var(--cor-texto-suave); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cartao-recordacao-imagem { display: block; width: 100%; max-height: 240px; margin: .7rem 0; border-radius: .75rem; background: var(--cor-borda); object-fit: cover; }
 .cartao-recordacao-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
@@ -65,12 +73,15 @@ textarea.campo-romantico { min-height: 7rem; resize: vertical; }
 .imagem-recordacao { display: block; width: min(100%, 740px); max-height: 480px; margin: 1.25rem auto; border: 1px solid var(--cor-borda); border-radius: 1rem; background: var(--cor-superficie); object-fit: cover; }
 .imagem-recordacao[hidden] { display: none; }
 .tempo-recordacao { padding: 1.25rem; border: 1px solid var(--cor-borda); border-radius: 1.2rem; background: color-mix(in srgb, var(--cor-superficie) 82%, transparent); text-align: center; }
+#tempo-recordacao[hidden] { display: none; }
+.tempo-recordacao.is-recorrente { padding: .8rem 1rem; border-color: transparent; background: transparent; text-align: left; }
+.tempo-recordacao.is-recorrente > .eyebrow { display: none; }
+.tempo-recordacao.is-recorrente .contagem-recordacao { margin: .2rem 0; color: var(--cor-texto-suave); font-family: inherit; font-size: .82rem; font-weight: 500; }
+.proxima-ocorrencia-recordacao { max-width: 760px; margin: 0 auto; padding: 1rem 1.2rem; border: 1px solid var(--cor-borda); border-radius: 1rem; background: color-mix(in srgb, var(--cor-realce) 8%, var(--cor-superficie)); text-align: center; }
+.proxima-ocorrencia-recordacao[hidden] { display: none; }
+.proxima-ocorrencia-recordacao h2 { margin: .1rem 0; color: var(--cor-realce); font-size: clamp(1.35rem, 5vw, 2rem); }
 .tempo-recordacao h2 { margin: 0; color: var(--cor-texto); font-size: 1.55rem; }
-.contagem-recordacao { margin: .6rem 0 1rem; color: var(--cor-destaque-recordacao); font-family: "Kalam", cursive; font-size: clamp(1.3rem, 5vw, 2rem); font-weight: 700; }
-.decomposicao-recordacao { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
-.unidade-tempo-recordacao { display: grid; gap: .12rem; padding: .7rem .3rem; border-radius: .75rem; background: color-mix(in srgb, var(--cor-destaque-recordacao) 10%, var(--cor-superficie)); }
-.unidade-tempo-recordacao strong { color: var(--cor-destaque-recordacao); font-size: clamp(1.15rem, 4vw, 1.65rem); font-variant-numeric: tabular-nums; }
-.unidade-tempo-recordacao span { color: var(--cor-texto-suave); font-size: .75rem; }
+.contagem-recordacao { margin: .35rem 0 0; color: var(--cor-texto-suave); font-size: .85rem; }
 .detalhe-recordacao-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin: 1.2rem 0; }
 .detalhe-recordacao-acoes .botao-romantico { min-width: 130px; }
 .form-recordacao > label { display: block; }
@@ -82,7 +93,6 @@ textarea.campo-romantico { min-height: 7rem; resize: vertical; }
 @media (min-width: 620px) {
   .recordacoes-ferramentas { grid-template-columns: auto auto minmax(180px, 1fr); align-items: center; }
   .grelha-recordacoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .decomposicao-recordacao { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 @media (min-width: 980px) {

@@ -22,18 +22,14 @@
         <p class="eyebrow">O nosso cantinho</p>
         <h1 id="home-title">Dois caminhos, um só equilíbrio</h1>
         <p class="home-intro">Meu amor, este é o nosso cantinho para guardar tudo o que vamos vivendo, ao nosso ritmo.</p>
-        <button id="bonecos-pose" class="bonecos-button" type="button" aria-label="Mudar a pose dos bonecos">
-          <span id="bonecos-ilustracao" class="bonecos-ilustracao"></span>
-          <span id="hero-yin-yang" class="hero-yin-yang" aria-hidden="true"></span>
-        </button>
-        <p class="pose-hint">Toca nos bonecos para mudar a pose</p>
+        <div class="romantic-divider" aria-hidden="true"><span>☯</span><i></i><span>☯</span></div>
+        <a class="botao-romantico botao-principal home-recordacoes-link" href="./recordacoes.html">Ver as nossas recordações <span aria-hidden="true">☯</span></a>
       </section>
-      <div class="romantic-divider" aria-hidden="true"><span>☯</span><i></i><span>☯</span></div>
 
-      <section class="contador-card" aria-labelledby="contador-titulo">
+      <section id="contador-card" class="contador-card" aria-labelledby="contador-titulo" hidden>
         <p class="eyebrow">Desde aquele sim</p>
         <h2 id="contador-titulo">O nosso tempo juntos</h2>
-        <p id="contador-data" class="contador-data">Desde 11 de setembro de 2026</p>
+        <p id="contador-data" class="contador-data"></p>
         <div id="contador-tempo" class="contador-tempo" aria-live="off">
           <div><strong id="tempo-anos">0</strong><span>anos</span></div>
           <div><strong id="tempo-meses">0</strong><span>meses</span></div>
@@ -41,6 +37,20 @@
           <div><strong id="tempo-horas">0</strong><span>horas</span></div>
           <div><strong id="tempo-minutos">0</strong><span>minutos</span></div>
           <div><strong id="tempo-segundos">0</strong><span>segundos</span></div>
+        </div>
+      </section>
+      <section id="contador-conhecer-card" class="contador-conhecer-card" aria-labelledby="contador-conhecer-titulo" hidden>
+        <div>
+          <h2 id="contador-conhecer-titulo">Desde que nos conhecemos</h2>
+          <p id="contador-conhecer-data" class="contador-conhecer-data"></p>
+        </div>
+        <div id="contador-conhecer-tempo" class="contador-conhecer-tempo" aria-live="off">
+          <span><strong id="conhecer-anos">0</strong> anos</span>
+          <span><strong id="conhecer-meses">0</strong> meses</span>
+          <span><strong id="conhecer-dias">0</strong> dias</span>
+          <span><strong id="conhecer-horas">0</strong> h</span>
+          <span><strong id="conhecer-minutos">0</strong> min</span>
+          <span><strong id="conhecer-segundos">0</strong> s</span>
         </div>
       </section>
 
@@ -61,9 +71,10 @@
       <section class="home-highlights" aria-label="Próxima data especial e fotografia recente">
         <article class="highlight-card next-special-card">
           <p class="eyebrow">A seguir no nosso calendário</p>
-          <h2 id="proxima-data-titulo">A próxima data especial</h2>
-          <p id="proxima-data-descricao" class="highlight-copy">A procurar um motivo para celebrar…</p>
-          <time id="proxima-data-valor" class="highlight-date"></time>
+          <h2>As próximas datas especiais</h2>
+          <div id="calendario-proximas-datas" class="calendario-proximas-datas" role="list">
+            <p class="highlight-copy">A procurar motivos para celebrar…</p>
+          </div>
         </article>
         <article class="highlight-card latest-photo-card">
           <p class="eyebrow">Um momento recente</p>

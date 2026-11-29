@@ -46,6 +46,18 @@
           <input id="recordacao-titulo" class="campo-romantico" name="titulo" type="text" maxlength="120" required>
           <label for="recordacao-data">Data</label>
           <input id="recordacao-data" class="campo-romantico" name="data" type="date" required>
+          <label for="recordacao-repeticao">Repetir</label>
+          <select id="recordacao-repeticao" class="campo-romantico" name="repeticao">
+            <option value="anual" selected>Todos os anos (aniversário)</option>
+            <option value="nenhuma">Não repete</option>
+            <option value="mensal">Todos os meses (mesversário)</option>
+          </select>
+          <label for="recordacao-uso-inicio">Usar na página inicial como</label>
+          <select id="recordacao-uso-inicio" class="campo-romantico" name="usoInicio">
+            <option value="">Nada</option>
+            <option value="namoro">Início do namoro</option>
+            <option value="conhecemos">O dia em que nos conhecemos</option>
+          </select>
           <label for="recordacao-estilo">Estilo desta recordação</label>
           <select id="recordacao-estilo" class="campo-romantico" name="estilo">
             <option value="campo-flores">Campo e flores</option>

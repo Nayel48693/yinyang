@@ -1,17 +1,16 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
   onSnapshot,
   runTransaction,
   serverTimestamp,
-  updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { iniciarPaginaProtegida } from "./app-shell.js";
 import { db } from "./firebase.js";
 import { uploadImagem, urlImagemCloudinary } from "./cloudinary.js";
-import { lerDataLocal, textoContagemDias } from "./recordacoes-datas.js";
+import { contarTempoDesde, dataParaCampo, lerDataLocal, proximaOcorrencia, textoTempoAnosMesesDias } from "./recordacoes-datas.js";
+import { guardarRecordacao as guardarRecordacaoFirestore } from "./recordacoes-escrita.js";
 import { mostrarToast } from "./toast.js";
 
 const coleccaoRecordacoes = collection(db, "recordacoes");
@@ -25,6 +24,8 @@ const mensagemFormulario = document.querySelector("#mensagem-formulario");
 const progressoImagem = document.querySelector("#progresso-imagem");
 const formatoData = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric" });
 const estilosPermitidos = new Set(["campo-flores", "primeiro-date", "pedido", "encontro", "noite", "simples"]);
+const repeticoesPermitidas = new Set(["nenhuma", "mensal", "anual"]);
+const usosInicioPermitidos = new Set(["", "namoro", "conhecemos"]);
 const recordacoesIniciais = [
   { id: "27-de-maio", titulo: "Um dia especial", data: "2026-05-27", estilo: "campo-flores", descricao: "" },
   { id: "primeiro-date", titulo: "O nosso primeiro date", data: "2026-07-20", estilo: "primeiro-date", descricao: "" },
@@ -110,6 +111,8 @@ function mostrarFormulario(registo = null) {
   document.querySelector("#recordacao-id").value = registo?.id || "";
   document.querySelector("#recordacao-titulo").value = registo?.titulo || "";
   document.querySelector("#recordacao-data").value = registo ? (registo.data || "") : dataHojeInput();
+  document.querySelector("#recordacao-repeticao").value = repeticoesPermitidas.has(registo?.repeticao) ? registo.repeticao : "anual";
+  document.querySelector("#recordacao-uso-inicio").value = usosInicioPermitidos.has(registo?.usoInicio) ? registo.usoInicio : "";
   document.querySelector("#recordacao-estilo").value = estilosPermitidos.has(registo?.estilo) ? registo.estilo : "campo-flores";
   document.querySelector("#recordacao-descricao").value = registo?.descricao || "";
   document.querySelector("#recordacao-imagem").value = "";
@@ -130,6 +133,7 @@ function esconderFormulario() {
 
 function criarCartao(recordacao) {
   const artigo = criarElemento("article", "cartao-recordacao");
+  artigo.dataset.recordacaoId = recordacao.id;
   artigo.dataset.estiloRecordacao = estilosPermitidos.has(recordacao.estilo) ? recordacao.estilo : "campo-flores";
 
   const cabecalho = criarElemento("div", "cartao-recordacao-cabecalho");
@@ -143,9 +147,18 @@ function criarCartao(recordacao) {
   if (data) dataElemento.dateTime = recordacao.data;
   artigo.append(dataElemento);
 
-  const dias = criarElemento("p", "cartao-recordacao-dias", data ? textoContagemDias(data) : "O nosso dia especial");
-  dias.dataset.contagemData = recordacao.data || "";
-  artigo.append(dias);
+  const dias = criarElemento("p", "cartao-recordacao-dias");
+  const tempoOriginal = criarElemento("p", "cartao-recordacao-tempo-original");
+  tempoOriginal.hidden = true;
+  const proxima = criarElemento("div", "cartao-recordacao-proxima");
+  proxima.hidden = true;
+  const etiquetaProxima = criarElemento("span", "cartao-recordacao-etiqueta-proxima");
+  const contagemProxima = criarElemento("p", "cartao-recordacao-dias cartao-recordacao-dias-proxima");
+  const dataProxima = document.createElement("time");
+  dataProxima.className = "cartao-recordacao-data-proxima";
+  proxima.append(etiquetaProxima, contagemProxima, dataProxima);
+  artigo.append(dias, tempoOriginal, proxima);
+  actualizarContagemCartao(artigo, recordacao);
 
   if (recordacao.descricao) {
     artigo.append(criarElemento("p", "cartao-recordacao-descricao", recordacao.descricao));
@@ -182,6 +195,47 @@ function criarCartao(recordacao) {
   acoes.append(apagar);
   artigo.append(acoes);
   return artigo;
+}
+
+function actualizarContagemCartao(artigo, recordacao) {
+  const dataOriginal = lerDataLocal(recordacao.data);
+  const repeticao = repeticoesPermitidas.has(recordacao.repeticao) ? recordacao.repeticao : "anual";
+  const dias = artigo.querySelector(".cartao-recordacao-dias:not(.cartao-recordacao-dias-proxima)");
+  const tempoOriginal = artigo.querySelector(".cartao-recordacao-tempo-original");
+  const proxima = artigo.querySelector(".cartao-recordacao-proxima");
+  const contagemOriginal = dataOriginal ? contarTempoDesde(dataOriginal) : null;
+  const passou = contagemOriginal && !contagemOriginal.futuro;
+
+  dias.hidden = !passou;
+  tempoOriginal.hidden = !passou;
+  if (passou) {
+    dias.textContent = `Já passaram ${contagemOriginal.diasTotais.toLocaleString("pt-PT")} ${contagemOriginal.diasTotais === 1 ? "dia" : "dias"}`;
+    tempoOriginal.textContent = textoTempoAnosMesesDias(contagemOriginal);
+  }
+
+  const ocorrencia = dataOriginal ? proximaOcorrencia(recordacao) : null;
+  if (!ocorrencia) {
+    proxima.hidden = true;
+    return;
+  }
+
+  const etiqueta = artigo.querySelector(".cartao-recordacao-etiqueta-proxima");
+  const contagem = artigo.querySelector(".cartao-recordacao-dias-proxima");
+  const data = artigo.querySelector(".cartao-recordacao-data-proxima");
+  etiqueta.textContent = repeticao === "nenhuma"
+    ? "Data desta recordação"
+    : repeticao === "mensal" ? "Próximo mesversário" : "Próximo aniversário";
+  const countdown = ocorrencia.diasFaltam === 0
+    ? "É hoje! ☯"
+    : `Faltam ${ocorrencia.diasFaltam} ${ocorrencia.diasFaltam === 1 ? "dia" : "dias"}`;
+  const unidade = repeticao === "mensal"
+    ? (ocorrencia.numero === 1 ? "mês" : "meses")
+    : (ocorrencia.numero === 1 ? "ano" : "anos");
+  const marco = ocorrencia.numero > 0 ? ` · faz ${ocorrencia.numero} ${unidade}` : "";
+  contagem.textContent = `${countdown}${marco}`;
+  data.dateTime = dataParaCampo(ocorrencia.data);
+  data.textContent = formatoData.format(ocorrencia.data);
+  proxima.hidden = false;
 }
 
 function renderizarRecordacoes() {
@@ -259,10 +313,13 @@ async function guardarRecordacao(evento) {
   const data = String(dados.get("data") || "");
   const descricao = String(dados.get("descricao") || "").trim();
   const estilo = String(dados.get("estilo") || "");
+  const repeticao = String(dados.get("repeticao") || "");
+  const usoInicio = String(dados.get("usoInicio") || "");
   const ficheiro = dados.get("imagem");
 
-  if (!titulo || !lerDataLocal(data) || !estilosPermitidos.has(estilo)) {
-    mostrarMensagem("Preenche um título, uma data válida e escolhe um estilo.", true, mensagemFormulario);
+  if (!titulo || !lerDataLocal(data) || !estilosPermitidos.has(estilo)
+    || !repeticoesPermitidas.has(repeticao) || !usosInicioPermitidos.has(usoInicio)) {
+    mostrarMensagem("Preenche um título, uma data válida e confirma as opções da recordação.", true, mensagemFormulario);
     return;
   }
 
@@ -282,16 +339,8 @@ async function guardarRecordacao(evento) {
       imagemUrl = imagem.url;
     }
 
-    const campos = { titulo, data, descricao, estilo, imagemUrl };
-    if (id) {
-      await updateDoc(doc(db, "recordacoes", id), campos);
-    } else {
-      await addDoc(coleccaoRecordacoes, {
-        ...campos,
-        criadoPor: utilizadorActual.uid,
-        criadoEm: serverTimestamp()
-      });
-    }
+    const campos = { titulo, data, descricao, estilo, imagemUrl, repeticao, usoInicio };
+    await guardarRecordacaoFirestore(id, campos, utilizadorActual.uid);
     mostrarMensagem("A nossa memória ficou guardada.");
     esconderFormulario();
     mostrarToast("Uma memória mais para o nosso cantinho ☯");
@@ -359,9 +408,9 @@ async function iniciarPagina() {
     }
 
     window.setInterval(() => {
-      for (const elemento of listaRecordacoes.querySelectorAll("[data-contagem-data]")) {
-        const data = lerDataLocal(elemento.dataset.contagemData);
-        if (data) elemento.textContent = textoContagemDias(data);
+      for (const artigo of listaRecordacoes.querySelectorAll("[data-recordacao-id]")) {
+        const recordacao = recordacoesActuales.find((item) => item.id === artigo.dataset.recordacaoId);
+        if (recordacao) actualizarContagemCartao(artigo, recordacao);
       }
     }, 1000);
   } catch (erro) {

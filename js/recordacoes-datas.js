@@ -70,6 +70,69 @@ export function contarTempoDesde(inicio, agora = new Date()) {
   };
 }
 
+export function textoTempoAnosMesesDias(contagem) {
+  const anos = contagem.anos;
+  const meses = contagem.meses;
+  const dias = contagem.dias;
+  return `${anos} ${anos === 1 ? "ano" : "anos"}, ${meses} ${meses === 1 ? "mês" : "meses"} e ${dias} ${dias === 1 ? "dia" : "dias"}`;
+}
+
+export function proximaOcorrencia(recordacao, hoje = new Date()) {
+  const original = lerDataLocal(recordacao?.data);
+  if (!original || !(hoje instanceof Date) || Number.isNaN(hoje.getTime())) return null;
+
+  const dataHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const repeticao = ["mensal", "nenhuma"].includes(recordacao.repeticao)
+    ? recordacao.repeticao
+    : "anual";
+  let data;
+  let numero = null;
+
+  if (repeticao === "nenhuma") {
+    if (original < dataHoje) return null;
+    data = original;
+  } else if (repeticao === "mensal") {
+    if (original >= dataHoje) {
+      data = original;
+      numero = 0;
+    } else {
+      let indiceMes = dataHoje.getFullYear() * 12 + dataHoje.getMonth();
+      const criarDataMensal = (indice) => {
+        const ano = Math.floor(indice / 12);
+        const mes = indice % 12;
+        const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+        return new Date(ano, mes, Math.min(original.getDate(), ultimoDia));
+      };
+      data = criarDataMensal(indiceMes);
+      if (data < dataHoje) {
+        indiceMes += 1;
+        data = criarDataMensal(indiceMes);
+      }
+      if (data < original) data = original;
+      numero = (data.getFullYear() - original.getFullYear()) * 12
+        + data.getMonth() - original.getMonth();
+    }
+  } else if (original >= dataHoje) {
+    data = original;
+    numero = 0;
+  } else {
+    const criarDataAnual = (ano) => {
+      const ultimoDia = new Date(ano, original.getMonth() + 1, 0).getDate();
+      return new Date(ano, original.getMonth(), Math.min(original.getDate(), ultimoDia));
+    };
+    data = criarDataAnual(dataHoje.getFullYear());
+    if (data < dataHoje) data = criarDataAnual(dataHoje.getFullYear() + 1);
+    if (data < original) data = original;
+    numero = data.getFullYear() - original.getFullYear();
+  }
+
+  return {
+    data,
+    diasFaltam: diaDeCalendario(dataHoje, data),
+    numero
+  };
+}
+
 export function textoContagemDias(data, agora = new Date()) {
   const resultado = contarTempoDesde(data, agora);
   return resultado.futuro

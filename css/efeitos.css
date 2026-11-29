@@ -331,11 +331,9 @@
 :root[data-tema="natal"] h1,
 :root[data-tema="natal"] h2 {
   position: relative;
-  color: var(--cor-gelo);
-  background: linear-gradient(180deg, var(--cor-superficie), var(--cor-realce-secundario));
-  background-clip: text;
-  filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--cor-realce-secundario) 50%, transparent));
-  -webkit-text-fill-color: transparent;
+  color: var(--cor-texto);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--cor-gelo) 65%, transparent);
+  -webkit-text-fill-color: currentColor;
 }
 
 :root[data-tema="natal"] .page-content h1::after {

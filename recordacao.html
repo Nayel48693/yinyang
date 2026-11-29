@@ -27,11 +27,15 @@
           <p id="detalhe-descricao" class="descricao-recordacao"></p>
           <img id="detalhe-imagem" class="imagem-recordacao" alt="" hidden>
         </div>
-        <section class="tempo-recordacao" aria-labelledby="tempo-recordacao-titulo">
+        <section id="proxima-ocorrencia-recordacao" class="proxima-ocorrencia-recordacao" aria-labelledby="proxima-ocorrencia-titulo" hidden>
+          <p id="proxima-ocorrencia-etiqueta" class="eyebrow"></p>
+          <h2 id="proxima-ocorrencia-titulo"></h2>
+          <time id="proxima-ocorrencia-data" class="data-recordacao"></time>
+        </section>
+        <section id="tempo-recordacao" class="tempo-recordacao" aria-labelledby="tempo-recordacao-titulo">
           <p class="eyebrow">Cada segundo conta</p>
           <h2 id="tempo-recordacao-titulo">O tempo desde este dia</h2>
           <p id="contagem-recordacao" class="contagem-recordacao"></p>
-          <div id="decomposicao-recordacao" class="decomposicao-recordacao"></div>
         </section>
         <div class="detalhe-recordacao-acoes">
           <button id="editar-recordacao" class="botao-romantico botao-principal" type="button"><span aria-hidden="true">☯</span> Editar esta memória</button>
@@ -46,6 +50,18 @@
           <input id="editar-titulo" class="campo-romantico" name="titulo" type="text" maxlength="120" required>
           <label for="editar-data">Data</label>
           <input id="editar-data" class="campo-romantico" name="data" type="date" required>
+          <label for="editar-repeticao">Repetir</label>
+          <select id="editar-repeticao" class="campo-romantico" name="repeticao">
+            <option value="anual" selected>Todos os anos (aniversário)</option>
+            <option value="nenhuma">Não repete</option>
+            <option value="mensal">Todos os meses (mesversário)</option>
+          </select>
+          <label for="editar-uso-inicio">Usar na página inicial como</label>
+          <select id="editar-uso-inicio" class="campo-romantico" name="usoInicio">
+            <option value="">Nada</option>
+            <option value="namoro">Início do namoro</option>
+            <option value="conhecemos">O dia em que nos conhecemos</option>
+          </select>
           <label for="editar-estilo">Estilo</label>
           <select id="editar-estilo" class="campo-romantico" name="estilo">
             <option value="campo-flores">Campo e flores</option>

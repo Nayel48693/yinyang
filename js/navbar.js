@@ -10,7 +10,8 @@ import {
 import { db } from "./firebase.js";
 import { terminarSessao } from "./auth.js";
 import { definirPreferenciaTema, iniciarTemas, obterPreferenciaTema } from "./tema.js";
-import { perfilPadrao } from "./casal.js";
+import { perfilPadrao, outroUid, UID_ELE } from "./casal.js";
+import { observarPresencaOutro, textoUltimaVez } from "./presenca.js";
 
 const PAGINAS = [
   ["Início", "index.html"],
@@ -19,7 +20,8 @@ const PAGINAS = [
   ["Cartinhas", "cartinhas.html"],
   ["Galeria", "galeria.html"],
   ["Poupança", "poupanca.html"],
-  ["Definições", "definicoes.html"]
+  ["Definições", "definicoes.html"],
+  ["Conversa", "chat.html"]
 ];
 
 const SVG_YIN_YANG = `
@@ -85,7 +87,14 @@ export async function montarNavbar(utilizador) {
             <button type="submit" aria-label="Pesquisar">⌕</button>
           </form>
           <a class="chat-link" href="./chat.html" aria-label="Abrir conversa">
-            <span class="chat-symbol" aria-hidden="true">☏</span><span class="unread-count" aria-live="polite" hidden>0</span>
+            <svg class="chat-icone" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v8.7a2.5 2.5 0 0 1-2.5 2.5h-7.3l-4.1 3.4a.7.7 0 0 1-1.15-.54v-2.86H5.5A2.5 2.5 0 0 1 3 14.2V5.5A2.5 2.5 0 0 1 5.5 3z"/>
+              <g stroke-width="1.15"><circle cx="12" cy="9.85" r="3.7"/><path d="M12 6.15a1.85 1.85 0 0 1 0 3.7a1.85 1.85 0 0 0 0 3.7"/></g>
+              <circle cx="12" cy="8" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="11.7" r=".6" fill="currentColor" stroke="none"/>
+            </svg>
+            <span id="navbar-presence-dot" class="presence-dot" aria-hidden="true" hidden></span>
+            <span id="navbar-presence-status" class="sr-only" role="status" aria-live="polite"></span>
+            <span class="unread-count" aria-live="polite" hidden>0</span>
           </a>
           <label class="theme-picker-label" for="theme-picker">Tema</label>
           <select id="theme-picker" class="theme-picker" aria-label="Escolher tema">
@@ -99,13 +108,22 @@ export async function montarNavbar(utilizador) {
     </header>`;
 
   if (footerRoot) {
-    footerRoot.innerHTML = `<footer class="site-footer"><span>${SVG_YIN_YANG}</span><p>Feito com carinho, só para nós.</p></footer>`;
+    footerRoot.innerHTML = `
+      <footer class="site-footer">
+        <a class="footer-brand" href="./index.html" aria-label="Yin Yang — início">${SVG_YIN_YANG}<span>Yin Yang</span></a>
+        <p class="footer-copy">Feito com carinho, só para nós</p>
+        <nav class="footer-links" aria-label="Ligações rápidas">
+          ${PAGINAS.map(([etiqueta, destino]) => `<a href="./${destino}">${etiqueta}</a>`).join("")}
+        </nav>
+        <small class="footer-year">© ${new Date().getFullYear()}</small>
+      </footer>`;
   }
 
   configurarMenu(navRoot);
   configurarPesquisa(navRoot);
   configurarContadorNaoLidas(navRoot, utilizador);
   configurarContadorCartinhas(navRoot, utilizador);
+  configurarPresenca(navRoot, utilizador);
   configurarTemas(navRoot);
 
   navRoot.querySelector(".logout-button").addEventListener("click", async () => {
@@ -116,6 +134,34 @@ export async function montarNavbar(utilizador) {
       console.error("Não foi possível terminar a sessão.", error);
       window.alert("Não foi possível terminar a sessão. Tenta novamente.");
     }
+  });
+}
+
+function configurarPresenca(navRoot, utilizador) {
+  const uidOutro = outroUid(utilizador.uid);
+  if (!uidOutro) return;
+  const dot = navRoot.querySelector("#navbar-presence-dot");
+  const estado = navRoot.querySelector("#navbar-presence-status");
+  const chatLink = navRoot.querySelector(".chat-link");
+  const pronome = utilizador.uid === UID_ELE ? "Ela" : "Ele";
+
+  observarPresencaOutro(uidOutro, (presenca) => {
+    if (presenca.oculta) {
+      dot.hidden = true;
+      estado.textContent = "Presença oculta";
+      chatLink.title = "Presença oculta";
+      return;
+    }
+    dot.hidden = false;
+    dot.classList.toggle("is-online", presenca.online);
+    dot.classList.toggle("is-offline", !presenca.online);
+    const mensagem = presenca.online ? `${pronome} está online` : `${pronome} está offline`;
+    estado.textContent = mensagem;
+    chatLink.title = presenca.online ? `${pronome} está online 💛` : textoUltimaVez(presenca.ultimaVez);
+  }, (erro) => {
+    const detalhe = `Não foi possível carregar a presença (${erro?.code || "erro"}): ${erro?.message || "sem detalhes."}`;
+    estado.textContent = detalhe;
+    chatLink.title = detalhe;
   });
 }
 
@@ -164,6 +210,7 @@ function configurarContadorNaoLidas(navRoot, utilizador) {
     const total = porColeccao.chatNormal + porColeccao.chatEmoji;
     badge.textContent = total > 99 ? "99+" : String(total);
     badge.hidden = total === 0;
+    navRoot.querySelector(".chat-link").classList.toggle("has-unread", total > 0);
   };
 
   for (const nomeColeccao of ["chatNormal", "chatEmoji"]) {
